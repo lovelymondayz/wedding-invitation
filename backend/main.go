@@ -2,8 +2,13 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"wedding-api/internal/config"
@@ -160,9 +165,7 @@ func main() {
 	}
 
 	log.Printf("Server starting on port %s", cfg.Port)
-	if err := r.Run(":" + cfg.Port); err != nil {
-		log.Fatal("Failed to start server:", err)
-	}
+	runServer(&http.Server{Addr: ":" + cfg.Port, Handler: r})
 }
 
 // startCleanupJob runs daily and deletes couples whose wedding was 60+ days ago
@@ -215,4 +218,24 @@ func cleanupExpiredCouples() error {
 		log.Printf("Cleanup complete: %d expired couple(s) deleted", deleted)
 	}
 	return nil
+}
+
+// runServer serves until SIGINT/SIGTERM, then shuts down with a 10s timeout.
+func runServer(srv *http.Server) {
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("server: %v", err)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	log.Println("shutting down server...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Printf("server shutdown: %v", err)
+	}
 }
