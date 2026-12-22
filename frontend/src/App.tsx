@@ -8,6 +8,7 @@ import { SuperAdminDashboard } from './pages/admin/SuperAdminDashboard';
 import { AdminLayout } from './components/admin/AdminLayout';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Overview, GuestManagement, RSVPPage, WishesManagement, GalleryManagement, MusicManagement, SchedulePage, LoveStoryPage, GiftPage, SettingsPage } from './components/admin/AdminPages';
+import NotFound from './pages/NotFound'
 
 const AdminRoutes: FC = () => {
   return (
@@ -39,7 +40,7 @@ const App: FC = () => {
         <Route path="/admin/:coupleSlug/*" element={<AdminRoutes />} />
         <Route path="/:coupleSlug/invite/:guestSlug" element={<InvitePage />} />
         <Route path="/:coupleSlug" element={<LandingPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );
