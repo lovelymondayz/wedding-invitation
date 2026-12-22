@@ -1,4 +1,5 @@
 import { FC, useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { PageSection, SectionTitle, GlassCard } from '../ui/PageSection';
 import type { Couple, CountdownInfo } from '../../api/types';
@@ -407,7 +408,7 @@ export const RSVPSection: FC<{ coupleSlug?: string }> = ({ coupleSlug = '' }) =>
     try {
       await submitRSVP(coupleSlug, form);
       setSubmitted(true);
-    } catch { alert('Failed to submit RSVP. Please try again.'); }
+    } catch { toast.error('Failed to submit RSVP. Please try again.'); }
     setLoading(false);
   };
 
@@ -478,7 +479,7 @@ export const WishesSection: FC<{ wishes?: Array<{ guest_name: string; message: s
     try {
       await submitWish(coupleSlug, { guest_name: name, message });
       setSubmitted(true); setName(''); setMessage('');
-    } catch { alert('Failed to submit wish.'); }
+    } catch { toast.error('Failed to submit wish.'); }
   };
 
   return (
