@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import * as api from '../../api/services';
+import { Gem } from 'lucide-react'
 
 export const SuperAdminDashboard: FC = () => {
   const [couples, setCouples] = useState<any[]>([]);
@@ -84,7 +85,7 @@ export const SuperAdminDashboard: FC = () => {
               <div className="text-text-muted text-xs md:text-sm">Total Guests</div>
             </div>
             <div className="bg-surface border border-border rounded-md p-4 md:p-5">
-              <div className="text-2xl md:text-3xl font-display text-green-600">{couples.reduce((s, c) => s + c.attending_count, 0)}</div>
+              <div className="text-2xl md:text-3xl font-display text-success">{couples.reduce((s, c) => s + c.attending_count, 0)}</div>
               <div className="text-text-muted text-xs md:text-sm">Attending</div>
             </div>
             <div className="bg-surface border border-border rounded-md p-4 md:p-5">
@@ -96,7 +97,7 @@ export const SuperAdminDashboard: FC = () => {
           {/* Couples list */}
           {couples.length === 0 ? (
             <div className="bg-surface border border-border rounded-md p-8 md:p-12 text-center">
-              <div className="text-4xl md:text-5xl mb-4">💍</div>
+              <div className="text-4xl md:text-5xl mb-4"><Gem size={40} strokeWidth={1.5} aria-hidden="true" /></div>
               <p className="text-text-muted text-sm md:text-base">No couples yet. Create the first invitation from the homepage.</p>
               <a href="/" className="btn-primary inline-block mt-6">Go to Homepage</a>
             </div>
@@ -121,7 +122,7 @@ export const SuperAdminDashboard: FC = () => {
                           {couple.groom_name} & {couple.bride_name}
                         </span>
                         {couple.is_published && (
-                          <span className="px-1.5 py-0.5 bg-green-100 text-green-700 text-xs rounded-full shrink-0">Live</span>
+                          <span className="px-1.5 py-0.5 bg-success-subtle text-text text-xs rounded-full shrink-0">Live</span>
                         )}
                       </div>
                       <div className="text-text-muted text-xs md:text-sm truncate">
@@ -135,7 +136,7 @@ export const SuperAdminDashboard: FC = () => {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-4 text-xs md:text-sm">
                       <span className="text-text-muted text-xs md:text-sm">{couple.guest_count} guests</span>
-                      <span className="text-green-600">{couple.attending_count} attending</span>
+                      <span className="text-success">{couple.attending_count} attending</span>
                     </div>
                     <div className="flex gap-1.5 md:gap-2">
                       <a
@@ -153,7 +154,7 @@ export const SuperAdminDashboard: FC = () => {
                       </button>
                       <button
                         onClick={() => handleDelete(couple)}
-                        className="px-2.5 md:px-3 py-1.5 rounded-lg bg-red-50 text-red-500 text-xs md:text-sm hover:bg-red-100 transition-colors"
+                        className="px-2.5 md:px-3 py-1.5 rounded-lg bg-danger-subtle text-danger text-xs md:text-sm hover:bg-danger-subtle transition-colors"
                         title="Delete this couple"
                       >
                         Delete

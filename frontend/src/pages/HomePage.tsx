@@ -5,6 +5,7 @@ import * as api from '../api/services';
 import type { CreateCoupleResponse } from '../api/types';
 import { getAllTemplates } from '../templates/registry';
 import { SAMPLE_DATA } from '../templates/sampleData';
+import { Check, Gem, Moon, PartyPopper, Zap } from 'lucide-react'
 
 export const HomePage: FC = () => {
   const [showForm, setShowForm] = useState(false);
@@ -242,8 +243,8 @@ export const HomePage: FC = () => {
                         : 'border-border hover:border-primary/30'
                     }`}
                   >
-                    <div className="aspect-[4/3] rounded-lg bg-primary/10 to-surface-alt mb-2 flex items-center justify-center text-2xl">
-                      {t.id === 1 ? '💎' : t.id === 2 ? '⚡' : '🌙'}
+                    <div className="aspect-[4/3] rounded-lg bg-surface-alt mb-2 flex items-center justify-center text-2xl">
+                      {t.id === 1 ? <Gem size={24} strokeWidth={1.5} aria-hidden="true" /> : t.id === 2 ? <Zap size={24} strokeWidth={1.5} aria-hidden="true" /> : <Moon size={24} strokeWidth={1.5} aria-hidden="true" />}
                     </div>
                     <p className="text-text text-sm font-medium">{t.name}</p>
                     <p className="text-text-muted text-xs">{t.description}</p>
@@ -331,7 +332,7 @@ export const HomePage: FC = () => {
               </div>
 
               <button type="submit" disabled={loading} className="btn-primary w-full mt-2">
-                {loading ? 'Creating...' : '✨ Create My Invitation'}
+                {loading ? 'Creating...' : 'Create My Invitation'}
               </button>
             </form>
           </motion.div>
@@ -346,7 +347,7 @@ export const HomePage: FC = () => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             className="bg-surface border border-border rounded-md p-8 max-w-md w-full text-center"
           >
-            <div className="text-6xl mb-4">🎉</div>
+            <div className="text-6xl mb-4"><PartyPopper size={64} strokeWidth={1.5} aria-hidden="true" /></div>
             <h2 className="font-display text-2xl text-text mb-2">You're All Set!</h2>
             <p className="text-text-muted text-sm mb-6">Your wedding invitation is live. Save these credentials — you'll need them to login.</p>
             
@@ -361,7 +362,7 @@ export const HomePage: FC = () => {
               </div>
               <div>
                 <p className="text-text-muted text-xs mb-1">Username</p>
-                <p className="text-text font-bold text-sm">{form.username}</p>
+                <p className="text-text font-semibold text-sm">{form.username}</p>
               </div>
             </div>
             

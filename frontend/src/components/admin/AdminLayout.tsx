@@ -3,18 +3,19 @@ import { Navigate, useLocation, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import * as api from '../../api/services';
 import type { Couple } from '../../api/types';
+import { CalendarDays, Camera, ChartColumn, Gift, Heart, Mail, MessageSquare, Music, Settings, Users, Zap } from 'lucide-react'
 
 const sidebarItems = [
-  { id: '', label: 'Overview', icon: '📊' },
-  { id: 'guests', label: 'Guests', icon: '👥' },
-  { id: 'rsvps', label: 'RSVPs', icon: '💌' },
-  { id: 'wishes', label: 'Wishes', icon: '💬' },
-  { id: 'gallery', label: 'Gallery', icon: '📷' },
-  { id: 'music', label: 'Music', icon: '🎵' },
-  { id: 'schedule', label: 'Schedule', icon: '📅' },
-  { id: 'love-story', label: 'Love Story', icon: '❤️' },
-  { id: 'gift', label: 'Gift', icon: '🎁' },
-  { id: 'settings', label: 'Settings', icon: '⚙️' },
+  { id: '', label: 'Overview', icon: ChartColumn },
+  { id: 'guests', label: 'Guests', icon: Users },
+  { id: 'rsvps', label: 'RSVPs', icon: Mail },
+  { id: 'wishes', label: 'Wishes', icon: MessageSquare },
+  { id: 'gallery', label: 'Gallery', icon: Camera },
+  { id: 'music', label: 'Music', icon: Music },
+  { id: 'schedule', label: 'Schedule', icon: CalendarDays },
+  { id: 'love-story', label: 'Love Story', icon: Heart },
+  { id: 'gift', label: 'Gift', icon: Gift },
+  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -61,7 +62,7 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
           <a href="/" className="font-display text-lg text-surface hover:text-primary transition-colors">
             Wedding<span className="text-primary">Inv</span>
           </a>
-          {isSuper && <span className="text-primary text-xs ml-1">⚡</span>}
+          {isSuper && <span className="text-primary text-xs ml-1"><Zap size={20} strokeWidth={1.5} aria-hidden="true" /></span>}
           <p className="text-surface/50 text-xs mt-1 truncate">{names}</p>
         </div>
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
@@ -70,7 +71,7 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
               href="/admin/dashboard"
               className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-primary/70 hover:bg-primary/10 hover:text-primary transition-colors"
             >
-              <span>⚡</span>
+              <span><Zap size={20} strokeWidth={1.5} aria-hidden="true" /></span>
               <span>All Couples</span>
             </a>
           )}
@@ -84,7 +85,7 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
                   : 'hover:bg-surface-alt/5'
               }`}
             >
-              <span>{item.icon}</span>
+              <span><item.icon size={20} strokeWidth={1.5} aria-hidden="true" /></span>
               <span>{item.label}</span>
             </a>
           ))}
@@ -95,10 +96,10 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
             target="_blank"
             className="flex items-center gap-3 px-4 py-2 text-sm text-text-subtle hover:text-surface/80"
           >
-            👁 View Site
+            View Site
           </a>
           <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-text-subtle hover:text-surface/80">
-            ← Logout
+            Logout
           </button>
         </div>
       </aside>
@@ -110,7 +111,7 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
             <a href="/" className="font-display text-base text-surface">
               Wedding<span className="text-primary">Inv</span>
             </a>
-            {isSuper && <span className="text-primary text-xs">⚡</span>}
+            {isSuper && <span className="text-primary text-xs"><Zap size={20} strokeWidth={1.5} aria-hidden="true" /></span>}
           </div>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -135,7 +136,7 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-primary/70 hover:bg-primary/10"
                 >
-                  <span>⚡</span><span>All Couples</span>
+                  <span><Zap size={20} strokeWidth={1.5} aria-hidden="true" /></span><span>All Couples</span>
                 </a>
               )}
               {navItems.map((item) => (
@@ -147,7 +148,7 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
                     item.active ? 'bg-primary/20 text-primary' : 'text-surface/70 hover:bg-surface-alt/5'
                   }`}
                 >
-                  <span>{item.icon}</span><span>{item.label}</span>
+                  <span><item.icon size={20} strokeWidth={1.5} aria-hidden="true" /></span><span>{item.label}</span>
                 </a>
               ))}
             </nav>
@@ -157,10 +158,10 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
                 target="_blank"
                 className="flex items-center gap-3 px-4 py-2 text-sm text-text-subtle"
               >
-                👁 View Site
+                View Site
               </a>
               <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-text-subtle">
-                ← Logout
+                Logout
               </button>
             </div>
           </div>
@@ -185,7 +186,7 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
                 item.active ? 'text-primary' : 'text-surface/50'
               }`}
             >
-              <span className="text-lg leading-none">{item.icon}</span>
+              <span className="text-lg leading-none"><item.icon size={20} strokeWidth={1.5} aria-hidden="true" /></span>
               <span className="text-xs truncate max-w-12">{item.label}</span>
             </a>
           ))}

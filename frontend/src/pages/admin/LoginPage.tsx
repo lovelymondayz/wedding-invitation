@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import * as api from '../../api/services';
+import { TriangleAlert } from 'lucide-react'
 
 export const LoginPage: FC = () => {
   const [username, setUsername] = useState('');
@@ -78,7 +79,7 @@ export const LoginPage: FC = () => {
             animate={{ opacity: 1, y: 0 }}
             className="mb-4 p-3 rounded-md bg-danger-subtle border border-danger flex items-start gap-2"
           >
-            <span className="text-danger text-sm mt-0.5">⚠️</span>
+            <span className="text-danger text-sm mt-0.5"><TriangleAlert size={20} strokeWidth={1.5} aria-hidden="true" /></span>
             <p className="text-danger text-sm">{error}</p>
           </motion.div>
         )}
@@ -99,7 +100,7 @@ export const LoginPage: FC = () => {
           </button>
         </form>
         <p className="text-text/30 text-xs text-center mt-4">
-          <a href="/" className="hover:text-primary">← Back to home</a>
+          <a href="/" className="hover:text-primary">Back to home</a>
         </p>
       </motion.div>
     </div>

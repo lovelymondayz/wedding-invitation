@@ -5,6 +5,7 @@ import { PageSection, SectionTitle, GlassCard } from '../ui/PageSection';
 import type { Couple, CountdownInfo } from '../../api/types';
 import { submitRSVP, submitWish } from '../../api/services';
 import { useCountdown } from '../../hooks/useCountdown';
+import { CalendarDays, Camera, ChevronLeft, ChevronRight, Church, Clock, Mail, Map, MapPin, PartyPopper, Shirt, Smartphone, X } from 'lucide-react'
 
 // ── Hero Section ──
 export const HeroSection: FC<{ couple?: Couple }> = ({ couple }) => {
@@ -127,7 +128,7 @@ export const CountdownSection: FC<{ countdown?: CountdownInfo }> = ({ countdown 
           animate={{ scale: 1, opacity: 1 }}
           className="text-center py-12"
         >
-          <div className="text-6xl mb-4">💒</div>
+          <div className="text-6xl mb-4"><Church size={64} strokeWidth={1.5} aria-hidden="true" /></div>
           <h3 className="font-display text-3xl text-text">Today's the Day!</h3>
           <p className="text-text-muted mt-2">We're getting married today!</p>
         </motion.div>
@@ -155,21 +156,21 @@ export const CountdownSection: FC<{ countdown?: CountdownInfo }> = ({ countdown 
 export const WeddingInfoSection: FC<{ couple?: Couple }> = ({ couple }) => {
   if (!couple) return null;
   const info = [
-    { icon: '📅', title: 'Date', value: couple.wedding_date ? new Date(couple.wedding_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'TBD' },
-    { icon: '⏰', title: 'Time', value: couple.wedding_time ? couple.wedding_time.substring(0,5) : 'TBD' },
-    { icon: '📍', title: 'Venue', value: couple.venue_name || 'TBD' },
-    { icon: '🗺️', title: 'Address', value: couple.venue_address || 'TBD' },
-    { icon: '👔', title: 'Dress Code', value: couple.dress_code || 'Formal' },
-    { icon: '🎉', title: 'Reception', value: 'Dinner reception to follow ceremony' },
+    { icon: CalendarDays, title: 'Date', value: couple.wedding_date ? new Date(couple.wedding_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'TBD' },
+    { icon: Clock, title: 'Time', value: couple.wedding_time ? couple.wedding_time.substring(0,5) : 'TBD' },
+    { icon: MapPin, title: 'Venue', value: couple.venue_name || 'TBD' },
+    { icon: Map, title: 'Address', value: couple.venue_address || 'TBD' },
+    { icon: Shirt, title: 'Dress Code', value: couple.dress_code || 'Formal' },
+    { icon: PartyPopper, title: 'Reception', value: 'Dinner reception to follow ceremony' },
   ];
 
   return (
     <PageSection id="wedding-info">
       <SectionTitle subtitle="Details about our wedding celebration">Wedding Information</SectionTitle>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-        {info.map(({ icon, title, value }) => (
+        {info.map(({ icon: Icon, title, value }) => (
           <GlassCard key={title} hover>
-            <div className="text-3xl mb-4">{icon}</div>
+            <div className="mb-4 text-primary"><Icon size={32} strokeWidth={1.5} aria-hidden="true" /></div>
             <h3 className="font-display text-xl text-text mb-2">{title}</h3>
             <p className="text-text-muted text-sm leading-relaxed">{value}</p>
           </GlassCard>
@@ -276,7 +277,7 @@ export const MapSection: FC<{ couple?: Couple }> = ({ couple }) => {
       <SectionTitle subtitle="Find your way to our celebration">Location</SectionTitle>
       <div className="max-w-4xl mx-auto">
         {hasEmbed ? (
-          <div className="rounded-md overflow-hidden shadow-lg mb-8 ring-1 ring-border">
+          <div className="rounded-md overflow-hidden shadow-md mb-8 ring-1 ring-border">
             <iframe src={couple.maps_embed_url} width="100%" height="400" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="Wedding Venue Map" />
           </div>
         ) : (
@@ -284,7 +285,7 @@ export const MapSection: FC<{ couple?: Couple }> = ({ couple }) => {
             href={mapsUrl} 
             target="_blank" 
             rel="noopener noreferrer"
-            className="block rounded-md overflow-hidden shadow-lg mb-8 ring-1 ring-border hover:ring-border-strong transition-colors bg-gradient-to-br from-info-subtle to-surface-alt group"
+            className="block rounded-md overflow-hidden shadow-md mb-8 ring-1 ring-border hover:ring-border-strong transition-colors bg-gradient-to-br from-info-subtle to-surface-alt group"
           >
             <div className="h-80 flex items-center justify-center relative">
               <img 
@@ -295,7 +296,7 @@ export const MapSection: FC<{ couple?: Couple }> = ({ couple }) => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end justify-center pb-6">
                 <span className="text-surface font-medium text-lg flex items-center gap-2">
-                  📍 Open in Google Maps
+                  Open in Google Maps
                 </span>
               </div>
             </div>
@@ -338,11 +339,11 @@ export const GallerySection: FC<{ photos?: Array<{ url: string; caption: string 
             className="masonry-item cursor-pointer group"
             onClick={() => { setCurrentIndex(i); setLightboxOpen(true); }}
           >
-            <div className="rounded-md overflow-hidden bg-gradient-to-br from-primary/10 to-surface-alt/50 aspect-[4/3] flex items-center justify-center ring-1 ring-border group-hover:ring-border-strong transition-colors">
+            <div className="rounded-md overflow-hidden bg-surface-alt aspect-[4/3] flex items-center justify-center ring-1 ring-border group-hover:ring-border-strong transition-colors">
               {photo.url.startsWith('http') || photo.url.startsWith('/') ? (
                 <img src={photo.url} alt={photo.caption} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow" loading="lazy" />
               ) : (
-                <span className="text-5xl opacity-30">📷</span>
+                <span className="text-5xl opacity-30"><Camera size={48} strokeWidth={1.5} aria-hidden="true" /></span>
               )}
             </div>
             {photo.caption && <p className="text-text-muted text-xs mt-2 text-center font-light">{photo.caption}</p>}
@@ -354,7 +355,7 @@ export const GallerySection: FC<{ photos?: Array<{ url: string; caption: string 
           <button className="absolute top-6 right-6 text-text-muted hover:text-surface text-4xl transition-colors z-10" onClick={() => setLightboxOpen(false)}>✕</button>
           <button className="absolute left-4 md:left-8 text-text-muted hover:text-surface text-4xl transition-colors" onClick={(e) => { e.stopPropagation(); setCurrentIndex((currentIndex - 1 + photos.length) % photos.length); }}>‹</button>
           <div className="max-w-5xl max-h-[85vh] px-4" onClick={(e) => e.stopPropagation()}>
-            <img src={photos[currentIndex]?.url} alt="" className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-lg" />
+            <img src={photos[currentIndex]?.url} alt="" className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-md" />
             {photos[currentIndex]?.caption && <p className="text-text-muted text-center mt-4 text-sm font-light">{photos[currentIndex].caption}</p>}
           </div>
           <button className="absolute right-4 md:right-8 text-text-muted hover:text-surface text-4xl transition-colors" onClick={(e) => { e.stopPropagation(); setCurrentIndex((currentIndex + 1) % photos.length); }}>›</button>
@@ -384,7 +385,7 @@ export const VideoSection: FC<{ videoUrl?: string; videoType?: string }> = ({ vi
       <SectionTitle subtitle="Our pre-wedding film">Video</SectionTitle>
       <div className="max-w-4xl mx-auto">
         {embedUrl ? (
-          <div className="rounded-md overflow-hidden shadow-lg aspect-video ring-1 ring-border">
+          <div className="rounded-md overflow-hidden shadow-md aspect-video ring-1 ring-border">
             <iframe src={embedUrl} width="100%" height="100%" style={{ border: 0 }} allowFullScreen title="Wedding Video" />
           </div>
         ) : (
@@ -416,7 +417,7 @@ export const RSVPSection: FC<{ coupleSlug?: string }> = ({ coupleSlug = '' }) =>
     return (
       <PageSection id="rsvp">
         <div className="text-center py-12">
-          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring' }} className="text-7xl mb-6">💌</motion.div>
+          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring' }} className="text-7xl mb-6"><Mail size={72} strokeWidth={1.5} aria-hidden="true" /></motion.div>
           <h2 className="font-display text-4xl text-text mb-4">Thank You!</h2>
           <p className="text-text-muted font-light max-w-md mx-auto">Your RSVP has been received. We can't wait to celebrate with you!</p>
         </div>
@@ -441,7 +442,7 @@ export const RSVPSection: FC<{ coupleSlug?: string }> = ({ coupleSlug = '' }) =>
                 <label key={s} className={`flex items-center gap-3 cursor-pointer px-5 py-3 rounded-md border transition-colors ${form.status === s ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/30'}`}>
                   <input type="radio" name="status" value={s} checked={form.status === s}
                     onChange={(e) => setForm({ ...form, status: e.target.value as 'attending' | 'not_attending' })} className="accent-primary w-4 h-4" />
-                  <span className="text-text/70 text-sm">{s === 'attending' ? '✨ Will Attend' : 'Cannot Attend'}</span>
+                  <span className="text-text/70 text-sm">{s === 'attending' ? 'Will Attend' : 'Cannot Attend'}</span>
                 </label>
               ))}
             </div>
@@ -460,7 +461,7 @@ export const RSVPSection: FC<{ coupleSlug?: string }> = ({ coupleSlug = '' }) =>
               className="w-full px-4 py-3.5 rounded-md border border-border bg-surface-alt focus:outline-none focus:border-primary focus:ring-2 focus:ring-border transition-colors resize-none text-text placeholder:text-text-subtle" placeholder="Leave a message for the couple..." />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full text-base">
-            {loading ? '⌛ Submitting...' : '💌 Submit RSVP'}
+            {loading ? 'Submitting...' : 'Submit RSVP'}
           </button>
         </GlassCard>
       </form>
@@ -496,7 +497,7 @@ export const WishesSection: FC<{ wishes?: Array<{ guest_name: string; message: s
           </GlassCard>
         ))}
       </div>
-      {submitted && <p className="text-center text-primary mb-6 font-light">Thank you for your beautiful wishes! 💕</p>}
+      {submitted && <p className="text-center text-primary mb-6 font-light">Thank you for your beautiful wishes! </p>}
       <form onSubmit={handleSubmit} className="max-w-xl mx-auto">
         <GlassCard>
           <div className="mb-4">
@@ -507,7 +508,7 @@ export const WishesSection: FC<{ wishes?: Array<{ guest_name: string; message: s
             <textarea placeholder="Your wishes & prayers..." required value={message} onChange={(e) => setMessage(e.target.value)} rows={3}
               className="w-full px-4 py-3.5 rounded-md border border-border bg-surface-alt focus:outline-none focus:border-primary focus:ring-2 focus:ring-border transition-colors resize-none placeholder:text-text-subtle" />
           </div>
-          <button type="submit" className="btn-primary w-full">Send Wishes 💕</button>
+          <button type="submit" className="btn-primary w-full">Send Wishes </button>
         </GlassCard>
       </form>
     </PageSection>
@@ -535,7 +536,7 @@ export const GiftSection: FC<{ gifts?: Array<{ bank_name: string; account_number
               </div>
               <button onClick={() => copyToClipboard(gift.account_number, gift.bank_name)}
                 className="btn-outline text-xs shrink-0">
-                {copied === gift.bank_name ? '✓ Copied!' : 'Copy'}
+                {copied === gift.bank_name ? 'Copied!' : 'Copy'}
               </button>
             </div>
           </GlassCard>
@@ -547,8 +548,8 @@ export const GiftSection: FC<{ gifts?: Array<{ bank_name: string; account_number
               {gifts.find(g => g.qris_image_url)?.qris_image_url?.startsWith('http') ? (
                 <img src={gifts.find(g => g.qris_image_url)!.qris_image_url} alt="QRIS" className="w-48 h-48 object-contain rounded-lg" />
               ) : (
-                <div className="w-48 h-48 bg-gradient-to-br from-primary/5 to-surface-alt rounded-lg flex items-center justify-center">
-                  <span className="text-5xl opacity-30">📱</span>
+                <div className="w-48 h-48 bg-surface-alt rounded-lg flex items-center justify-center">
+                  <span className="text-5xl opacity-30"><Smartphone size={48} strokeWidth={1.5} aria-hidden="true" /></span>
                 </div>
               )}
             </div>
@@ -561,7 +562,7 @@ export const GiftSection: FC<{ gifts?: Array<{ bank_name: string; account_number
 
 // ── Footer ──
 export const Footer: FC<{ couple?: Couple }> = ({ couple }) => (
-  <footer className="text-center py-16 px-4 bg-neutral-800 text-text-muted">
+  <footer className="text-center py-16 px-4 bg-text text-text-muted">
     <div className="ornament-divider mb-8">
       <span className="text-primary/30 text-xs tracking-[0.3em] uppercase">✦ ✦ ✦</span>
     </div>
@@ -570,6 +571,6 @@ export const Footer: FC<{ couple?: Couple }> = ({ couple }) => (
     </p>
     <div className="w-12 h-px bg-primary/30 mx-auto my-4" />
     <p className="text-text-subtle text-sm font-light">Thank you for being part of our love story</p>
-    <p className="mt-6 text-text-subtle text-xs">Made with ❤️</p>
+    <p className="mt-6 text-text-subtle text-xs">Made with WeddingInv</p>
   </footer>
 );

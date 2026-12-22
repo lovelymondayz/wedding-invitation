@@ -1,4 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
+import { TriangleAlert } from 'lucide-react'
 
 interface Props {
   children: ReactNode;
@@ -28,7 +29,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-screen flex items-center justify-center bg-surface-alt">
           <div className="text-center max-w-md p-8">
-            <div className="text-6xl mb-4">⚠️</div>
+            <div className="text-6xl mb-4"><TriangleAlert size={64} strokeWidth={1.5} aria-hidden="true" /></div>
             <h1 className="font-display text-2xl text-text mb-4">Something went wrong</h1>
             <p className="text-text-muted mb-6">An unexpected error occurred. Please refresh the page or try again later.</p>
             <button

@@ -58,7 +58,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-text mb-4 tracking-tight"
+            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold text-text mb-4 tracking-tight"
           >
             {data.couple?.groom_name || 'Alex'} & {data.couple?.bride_name || 'Sam'}
           </motion.h1>
@@ -86,7 +86,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
       {/* Wedding Info */}
       <section className="py-20 px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-text mb-8">When & Where</h2>
+          <h2 className="text-3xl md:text-4xl font-semibold text-text mb-8">When & Where</h2>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="p-6 rounded-md bg-surface-alt">
               <p className="text-xs uppercase tracking-wider text-primary mb-2">Date</p>
@@ -106,7 +106,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
       {/* Gallery */}
       <section className="py-20 px-6 bg-surface-alt">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-text text-center mb-10">Our Moments</h2>
+          <h2 className="text-3xl md:text-4xl font-semibold text-text text-center mb-10">Our Moments</h2>
           <GallerySection photos={data.gallery} />
         </div>
       </section>
@@ -114,7 +114,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
       {/* RSVP */}
       <section className="py-20 px-6">
         <div className="max-w-xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-text mb-4">Are You Coming?</h2>
+          <h2 className="text-3xl md:text-4xl font-semibold text-text mb-4">Are You Coming?</h2>
           <p className="text-text-muted mb-8">Let us know by {data.couple?.wedding_date ? new Date(data.couple.wedding_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : 'the wedding day'}</p>
           <RSVPSection />
         </div>
@@ -123,7 +123,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
       {/* Wishes */}
       <section className="py-20 px-6 bg-surface-alt">
         <div className="max-w-2xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-text text-center mb-10">Wishes</h2>
+          <h2 className="text-3xl md:text-4xl font-semibold text-text text-center mb-10">Wishes</h2>
           <WishesSection wishes={data.wishes} />
         </div>
       </section>
@@ -132,16 +132,16 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
       {data.gifts.length > 0 && (
         <section className="py-20 px-6">
           <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-text mb-10">Gift</h2>
+            <h2 className="text-3xl md:text-4xl font-semibold text-text mb-10">Gift</h2>
             <GiftSection gifts={data.gifts} />
           </div>
         </section>
       )}
 
       {/* Footer */}
-      <footer className="py-10 px-6 bg-neutral-800 text-text-muted text-center text-sm">
+      <footer className="py-10 px-6 bg-text text-text-muted text-center text-sm">
         <p className="font-medium text-surface mb-2">{data.couple?.groom_name} & {data.couple?.bride_name}</p>
-        <p>Made with ❤️ on WeddingInv</p>
+        <p>Made with WeddingInv</p>
       </footer>
     </div>
   );

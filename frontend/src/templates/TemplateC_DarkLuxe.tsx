@@ -21,7 +21,7 @@ export const TemplateC_DarkLuxe: FC<TemplateProps> = ({ data }) => {
   }, [data.music]);
 
   return (
-    <div className="min-h-screen bg-neutral-900 text-surface">
+    <div className="min-h-screen bg-text text-surface">
       <Toaster position="top-center" toastOptions={{ style: { background: 'var(--color-neutral-800)', color: 'var(--color-text)', border: '1px solid var(--color-border)' } }} />
 
       {data.music && source === 'direct' && (

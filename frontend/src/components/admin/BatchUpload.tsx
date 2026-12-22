@@ -2,6 +2,7 @@ import { FC, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { compressImages } from '../../utils/compressImage';
+import { Camera } from 'lucide-react'
 
 interface BatchUploadProps {
   coupleSlug: string;
@@ -104,7 +105,7 @@ export const BatchUpload: FC<BatchUploadProps> = ({ coupleSlug, onUploaded }) =>
           className="hidden"
           onChange={(e) => handleFiles(e.target.files)}
         />
-        <div className="text-4xl mb-2">📷</div>
+        <div className="text-4xl mb-2"><Camera size={40} strokeWidth={1.5} aria-hidden="true" /></div>
         <p className="text-text-muted text-sm">
           Drag & drop images here, or <span className="text-primary font-medium">browse</span>
         </p>

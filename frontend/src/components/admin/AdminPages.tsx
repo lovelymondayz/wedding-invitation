@@ -7,6 +7,7 @@ import { BatchUpload } from './BatchUpload';
 import { getAllTemplates } from '../../templates/registry';
 import type { TemplateDefinition } from '../../templates/types';
 import { SAMPLE_DATA } from '../../templates/sampleData';
+import { Camera, Check, CircleCheck, CircleX, Gem, Mail, MessageSquare, Moon, Users, Zap } from 'lucide-react'
 
 // Helper to get coupleSlug from URL
 const useCoupleSlug = () => useParams<{ coupleSlug: string }>().coupleSlug || '';
@@ -25,13 +26,13 @@ export const Overview: FC = () => {
   }, [coupleSlug]);
 
   const cards = [
-    { label: 'Total Guests', value: stats?.total_guests || 0, icon: '👥' },
-    { label: 'Attending', value: stats?.attending || 0, icon: '✅' },
-    { label: 'Not Attending', value: stats?.not_attending || 0, icon: '❌' },
+    { label: 'Total Guests', value: stats?.total_guests || 0, icon: Users },
+    { label: 'Attending', value: stats?.attending || 0, icon: CircleCheck },
+    { label: 'Not Attending', value: stats?.not_attending || 0, icon: CircleX },
     { label: 'Pending', value: stats?.pending || 0, icon: '⏳' },
-    { label: 'Total RSVPs', value: stats?.total_rsvps || 0, icon: '💌' },
-    { label: 'Total Wishes', value: stats?.total_wishes || 0, icon: '💬' },
-    { label: 'Gallery Photos', value: stats?.gallery_count || 0, icon: '📷' },
+    { label: 'Total RSVPs', value: stats?.total_rsvps || 0, icon: Mail },
+    { label: 'Total Wishes', value: stats?.total_wishes || 0, icon: MessageSquare },
+    { label: 'Gallery Photos', value: stats?.gallery_count || 0, icon: Camera },
   ];
 
   return (
@@ -41,7 +42,7 @@ export const Overview: FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
         {cards.map((card) => (
           <div key={card.label} className="bg-surface border border-border rounded-md p-3 md:p-4">
-            <div className="text-xl md:text-2xl mb-1 md:mb-2">{card.icon}</div>
+            <div className="text-xl md:text-2xl mb-1 md:mb-2"><card.icon size={20} strokeWidth={1.5} aria-hidden="true" /></div>
             <div className="text-2xl md:text-3xl font-display text-text">{card.value}</div>
             <div className="text-text-muted text-xs md:text-sm">{card.label}</div>
           </div>
@@ -101,7 +102,7 @@ export const GuestManagement: FC = () => {
   };
 
   const getStatusBadge = (status: string) => {
-    const colors: Record<string, string> = { attending: 'bg-green-100 text-green-700', not_attending: 'bg-red-100 text-red-700', pending: 'bg-yellow-100 text-yellow-700' };
+    const colors: Record<string, string> = { attending: 'bg-success-subtle text-text', not_attending: 'bg-danger-subtle text-danger', pending: 'bg-warning-subtle text-text' };
     return <span className={`px-2 py-1 rounded-full text-xs ${colors[status] || colors.pending}`}>{status}</span>;
   };
 
@@ -135,7 +136,7 @@ export const GuestManagement: FC = () => {
                     className="text-primary text-xs hover:underline">Copy Link</button>
                 </td>
                 <td className="p-3 md:p-4">
-                  <button onClick={() => handleDelete(g.id)} className="text-red-400 text-xs md:text-sm hover:underline">Delete</button>
+                  <button onClick={() => handleDelete(g.id)} className="text-danger text-xs md:text-sm hover:underline">Delete</button>
                 </td>
               </tr>
             ))}
@@ -197,12 +198,12 @@ export const WishesManagement: FC = () => {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="font-medium text-text">{w.guest_name}</span>
-              {!w.is_approved && <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs rounded-full">Pending</span>}
+              {!w.is_approved && <span className="px-2 py-0.5 bg-warning-subtle text-text text-xs rounded-full">Pending</span>}
             </div>
             <p className="text-text-muted text-sm">{w.message}</p>
             <p className="text-text/30 text-xs mt-1">{new Date(w.created_at).toLocaleDateString()}</p>
           </div>
-          <button onClick={() => handleDelete(w.id)} className="text-red-400 text-sm shrink-0">Delete</button>
+          <button onClick={() => handleDelete(w.id)} className="text-danger text-sm shrink-0">Delete</button>
         </div>
       ))}
     </div>
@@ -236,8 +237,8 @@ export const GalleryManagement: FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {photos.map((p) => (
           <div key={p.id} className="relative rounded-md overflow-hidden group">
-            <div className="aspect-square bg-gradient-to-br from-gold/20 to-surface-alt flex items-center justify-center">
-              {p.url.startsWith('http') || p.url.startsWith('/') ? <img src={p.url} alt={p.caption} className="w-full h-full object-cover" /> : <span className="text-3xl">📷</span>}
+            <div className="aspect-square bg-surface-alt flex items-center justify-center">
+              {p.url.startsWith('http') || p.url.startsWith('/') ? <img src={p.url} alt={p.caption} className="w-full h-full object-cover" /> : <span className="text-3xl"><Camera size={32} strokeWidth={1.5} aria-hidden="true" /></span>}
             </div>
             {p.caption && <p className="text-text-muted text-xs mt-1 text-center">{p.caption}</p>}
             <button onClick={() => handleDelete(p.id)}
@@ -291,11 +292,11 @@ export const MusicManagement: FC = () => {
 
   const getSourceLabel = (s: string) => {
     switch (s) {
-      case 'spotify': return '🎵 Spotify';
-      case 'youtube': return '📺 YouTube';
-      case 'soundcloud': return '☁️ SoundCloud';
-      case 'vimeo': return '🎬 Vimeo';
-      default: return '🔗 Direct';
+      case 'spotify': return 'Spotify';
+      case 'youtube': return 'YouTube';
+      case 'soundcloud': return 'SoundCloud';
+      case 'vimeo': return 'Vimeo';
+      default: return 'Direct';
     }
   };
 
@@ -322,11 +323,11 @@ export const MusicManagement: FC = () => {
           <div>
             <span className="text-text font-medium">{t.title || 'Untitled'}</span>
             <span className="ml-2 text-text-muted text-xs">{getSourceLabel(t.source)}</span>
-            {t.is_active && <span className="ml-2 px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded-full">Active</span>}
+            {t.is_active && <span className="ml-2 px-2 py-0.5 bg-success-subtle text-text text-xs rounded-full">Active</span>}
           </div>
           <div className="flex gap-2">
             {!t.is_active && <button onClick={() => handleActivate(t.id)} className="text-primary text-sm">Set Active</button>}
-            <button onClick={() => handleDelete(t.id)} className="text-red-400 text-sm">Delete</button>
+            <button onClick={() => handleDelete(t.id)} className="text-danger text-sm">Delete</button>
           </div>
         </div>
       ))}
@@ -370,7 +371,7 @@ export function SimpleCrud({ title, fields, loadFn, createFn, deleteFn }: {
       {items.map((item, i) => (
         <div key={item.id || i} className="bg-surface border border-border rounded-md p-4 mb-3 flex justify-between items-center">
           <div>{fields.map((f) => <span key={f.key} className="text-text/70 mr-4">{item[f.key]}</span>)}</div>
-          <button onClick={() => handleDelete(item.id)} className="text-red-400 text-sm">Delete</button>
+          <button onClick={() => handleDelete(item.id)} className="text-danger text-sm">Delete</button>
         </div>
       ))}
       {showAdd && (
@@ -444,15 +445,15 @@ export const RSVPPage: FC = () => {
       <h1 className="font-display text-2xl md:text-3xl text-text mb-6">RSVP Dashboard</h1>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
         <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-text">{data.total}</div><div className="text-text-muted text-sm">Total</div></div>
-        <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-green-600">{data.attending}</div><div className="text-text-muted text-sm">Attending</div></div>
-        <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-red-500">{data.not_attending}</div><div className="text-text-muted text-sm">Not Attending</div></div>
-        <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-yellow-600">{data.pending}</div><div className="text-text-muted text-sm">Pending</div></div>
+        <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-success">{data.attending}</div><div className="text-text-muted text-sm">Attending</div></div>
+        <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-danger">{data.not_attending}</div><div className="text-text-muted text-sm">Not Attending</div></div>
+        <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-warning">{data.pending}</div><div className="text-text-muted text-sm">Pending</div></div>
       </div>
       {data.data?.map((r: any) => (
         <div key={r.id} className="bg-surface border border-border rounded-md p-4 mb-3">
           <div className="flex justify-between">
             <span className="font-medium text-text">{r.name}</span>
-            <span className={`px-2 py-1 rounded-full text-xs ${r.status === 'attending' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{r.status}</span>
+            <span className={`px-2 py-1 rounded-full text-xs ${r.status === 'attending' ? 'bg-success-subtle text-text' : 'bg-danger-subtle text-danger'}`}>{r.status}</span>
           </div>
           <p className="text-text-muted text-sm mt-1">{r.attendee_count} guest(s) — {r.message}</p>
         </div>
@@ -526,8 +527,8 @@ export const SettingsPage: FC = () => {
                   : 'border-border hover:border-primary/30'
               }`}
             >
-              <div className="aspect-[4/3] rounded-lg bg-gradient-to-br from-primary/10 to-surface-alt mb-2 flex items-center justify-center text-2xl">
-                {t.id === 1 ? '💎' : t.id === 2 ? '⚡' : '🌙'}
+              <div className="aspect-[4/3] rounded-lg bg-surface-alt mb-2 flex items-center justify-center text-2xl">
+                {t.id === 1 ? <Gem size={24} strokeWidth={1.5} aria-hidden="true" /> : t.id === 2 ? <Zap size={24} strokeWidth={1.5} aria-hidden="true" /> : <Moon size={24} strokeWidth={1.5} aria-hidden="true" />}
               </div>
               <p className="text-text text-sm font-medium">{t.name}</p>
               <p className="text-text-muted text-xs">{t.description}</p>
