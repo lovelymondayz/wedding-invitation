@@ -5,7 +5,7 @@
 
 set -e
 
-PROJECT_DIR="/root/hermes/wedding-invitation"
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 COMPOSE="docker compose"
 
 cd "$PROJECT_DIR"
