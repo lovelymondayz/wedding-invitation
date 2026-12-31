@@ -1,10 +1,10 @@
 import { FC, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import * as api from '../../api/services';
 import { apiErrorCode, apiErrorMessage } from '../../api/errors';
-import { TriangleAlert } from 'lucide-react'
+import { TriangleAlert } from 'lucide-react';
+import { Wordmark } from '../../components/brand/Mark';
 
 export const LoginPage: FC = () => {
   const [username, setUsername] = useState('');
@@ -56,50 +56,41 @@ export const LoginPage: FC = () => {
     setLoading(false);
   };
 
+  const wrong = (word: string) => (error?.toLowerCase().includes(word) ? true : undefined);
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-alt px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-surface border border-border rounded-md p-8 max-w-md w-full"
-      >
-        <div className="text-center mb-8">
-          <a href="/" className="font-display text-2xl text-text">
-            Wedding<span className="text-primary">Inv</span>
-          </a>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-surface-alt px-4 py-10">
+      <Wordmark />
+      <div className="press-card w-full max-w-md animate-enter px-7 py-10 sm:px-11 sm:py-12">
+        <h1 className="text-center font-display text-title">Log in to your invitation</h1>
+        <p className="mb-8 mt-2 text-center text-text-muted">Guests, replies and page settings</p>
+
+        <div role="alert">
+          {error && (
+            <p id="login-error" className="mb-5 flex items-start gap-2 rounded-md bg-danger-subtle px-4 py-3 text-danger">
+              <TriangleAlert size={20} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden="true" />
+              {error}
+            </p>
+          )}
         </div>
-        <h1 className="font-display text-3xl text-text text-center mb-6">Admin Login</h1>
 
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-4 p-3 rounded-md bg-danger-subtle border border-danger flex items-start gap-2"
-          >
-            <span className="text-danger text-sm mt-0.5"><TriangleAlert size={20} strokeWidth={1.5} aria-hidden="true" /></span>
-            <p className="text-danger text-sm">{error}</p>
-          </motion.div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-text-muted text-sm mb-2">Username</label>
-            <input type="text" required value={username} onChange={(e) => { setUsername(e.target.value); setError(null); }}
-              className={`w-full px-4 py-3 rounded-md border bg-surface-alt/50 focus:outline-none transition-colors ${error?.toLowerCase().includes('username') ? 'border-danger focus:border-danger' : 'border-border-strong focus:border-primary'}`} />
+        <form onSubmit={handleSubmit} className="relative space-y-5">
+          <div>
+            <label htmlFor="username" className="label">Username</label>
+            <input id="username" type="text" required autoComplete="username" autoCapitalize="none" value={username} aria-invalid={wrong('username')} aria-describedby={error ? 'login-error' : undefined}
+              onChange={(e) => { setUsername(e.target.value); setError(null); }} className="field" />
           </div>
-          <div className="mb-6">
-            <label className="block text-text/70 text-sm mb-2">Password</label>
-            <input type="password" required value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }}
-              className={`w-full px-4 py-3 rounded-md border bg-surface-alt/50 focus:outline-none transition-colors ${error?.toLowerCase().includes('password') ? 'border-danger focus:border-danger' : 'border-border-strong focus:border-primary'}`} />
+          <div>
+            <label htmlFor="password" className="label">Password</label>
+            <input id="password" type="password" required autoComplete="current-password" value={password} aria-invalid={wrong('password')} aria-describedby={error ? 'login-error' : undefined}
+              onChange={(e) => { setPassword(e.target.value); setError(null); }} className="field" />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full">
-            {loading ? 'Logging in...' : 'Login'}
+            {loading ? 'Logging in...' : 'Log in'}
           </button>
         </form>
-        <p className="text-text/30 text-xs text-center mt-4">
-          <a href="/" className="hover:text-primary">Back to home</a>
-        </p>
-      </motion.div>
-    </div>
+      </div>
+      <a href="/" className="btn-quiet">Back to home</a>
+    </main>
   );
 };

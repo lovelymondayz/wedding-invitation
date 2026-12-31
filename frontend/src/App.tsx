@@ -32,7 +32,7 @@ const AdminRoutes: FC = () => {
 const App: FC = () => {
   return (
     <BrowserRouter>
-      <Toaster position="top-center" toastOptions={{ duration: 3000, style: { background: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)' } }} />
+      <Toaster position="top-center" toastOptions={{ duration: 3000, className: '!max-w-sm !rounded-md !border !border-border !bg-surface !text-text !shadow-md' }} />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/admin/login" element={<LoginPage />} />
