@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import * as api from '../../api/services';
+import { apiErrorCode, apiErrorMessage } from '../../api/errors';
 import { TriangleAlert } from 'lucide-react'
 
 export const LoginPage: FC = () => {
@@ -45,13 +46,9 @@ export const LoginPage: FC = () => {
         navigate('/');
       }
     } catch (err: any) {
-      const errorCode = err?.response?.data?.error;
-      const message = err?.response?.data?.message;
-
-      if (errorCode === 'invalid_credentials') {
-        setError(message || 'Invalid username or password');
-      } else if (errorCode === 'wrong_password') {
-        setError(message || 'Incorrect password. Please try again.');
+      const code = apiErrorCode(err);
+      if (code === 'INVALID_CREDENTIALS' || code === 'WRONG_PASSWORD') {
+        setError(apiErrorMessage(err, 'Invalid username or password'));
       } else {
         setError('Login failed. Please try again.');
       }

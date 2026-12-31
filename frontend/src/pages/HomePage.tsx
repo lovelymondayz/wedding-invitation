@@ -2,6 +2,7 @@ import { FC, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import * as api from '../api/services';
+import { apiErrorMessage } from '../api/errors';
 import type { CreateCoupleResponse } from '../api/types';
 import { getAllTemplates } from '../templates/registry';
 import { SAMPLE_DATA } from '../templates/sampleData';
@@ -37,7 +38,7 @@ export const HomePage: FC = () => {
       setCreatedSlug(res.slug);
       setShowSuccess(true);
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to create invitation');
+      toast.error(apiErrorMessage(err, 'Failed to create invitation'));
     }
     setLoading(false);
   };

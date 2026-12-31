@@ -72,7 +72,7 @@ export const BatchUpload: FC<BatchUploadProps> = ({ coupleSlug, onUploaded }) =>
         setPreviews([]);
         onUploaded();
       } else {
-        toast.error(data.error || 'Upload failed');
+        toast.error(data.error?.message || 'Upload failed');
       }
     } catch (err) {
       toast.error('Upload failed');
