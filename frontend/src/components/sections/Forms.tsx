@@ -7,7 +7,7 @@ import { PageSection, SectionCopy, useLook } from '../ui/PageSection';
 const useCardClass = () => (useLook() === 'classic' ? 'press-card px-6 py-9 sm:px-10 sm:py-11' : 'panel p-5 sm:p-8');
 
 /** The reply card. */
-export const RSVPSection: FC<{ coupleSlug?: string } & SectionCopy> = ({ coupleSlug = '', ...copy }) => {
+export const RSVPSection: FC<{ coupleSlug?: string; guestId?: number } & SectionCopy> = ({ coupleSlug = '', guestId, ...copy }) => {
   const id = useId();
   const card = useCardClass();
   const thanks = useRef<HTMLDivElement>(null);
@@ -24,7 +24,7 @@ export const RSVPSection: FC<{ coupleSlug?: string } & SectionCopy> = ({ coupleS
     e.preventDefault();
     setLoading(true);
     try {
-      await submitRSVP(coupleSlug, { name: form.name, status: form.status, attendee_count: parseInt(count) || 1, message: form.message });
+      await submitRSVP(coupleSlug, { name: form.name, status: form.status, attendee_count: parseInt(count) || 1, message: form.message, ...(guestId ? { guest_id: guestId } : {}) });
       setSubmitted(true);
     } catch {
       toast.error('Failed to submit RSVP. Please try again.');

@@ -22,7 +22,7 @@ export const TemplateA_Classic: FC<TemplateProps> = ({ data }) => (
         <GallerySection photos={data.gallery} />
         {data.couple?.video_url && <VideoSection videoUrl={data.couple.video_url} videoType={data.couple.video_type} />}
         <MapSection couple={data.couple ?? undefined} />
-        <RSVPSection coupleSlug={data.couple?.slug} />
+        <RSVPSection coupleSlug={data.couple?.slug} guestId={data.guestId} />
         <WishesSection wishes={data.wishes} coupleSlug={data.couple?.slug} />
         <GiftSection gifts={data.gifts} />
       </main>

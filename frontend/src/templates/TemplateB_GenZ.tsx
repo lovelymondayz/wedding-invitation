@@ -65,7 +65,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
 
           <GallerySection photos={data.gallery} heading="Our Moments" />
           <RSVPSection
-            coupleSlug={couple?.slug}
+            coupleSlug={couple?.slug} guestId={data.guestId}
             heading="Are You Coming?"
             note={`Let us know by ${date ? formatDate(date, { month: 'long', day: 'numeric' }) : 'the wedding day'}`}
           />

@@ -19,7 +19,7 @@ interface LandingPageData {
   music: MusicTrack | null;
 }
 
-export const LandingPage: FC = () => {
+export const LandingPage: FC<{ guestId?: number }> = ({ guestId }) => {
   const { coupleSlug } = useParams<{ coupleSlug: string }>();
   const [data, setData] = useState<LandingPageData>({
     couple: null,
@@ -83,7 +83,7 @@ export const LandingPage: FC = () => {
   const templateId = data.couple?.template_id || 1;
   const Template = getTemplate(templateId).component;
 
-  return <Template data={data} />;
+  return <Template data={{ ...data, guestId }} />;
 };
 
 export const InvitePage: FC = () => {
@@ -112,5 +112,5 @@ export const InvitePage: FC = () => {
     return <InvitePopup guestName={guestName} onOpen={handleOpen} />;
   }
 
-  return <LandingPage />;
+  return <LandingPage guestId={guest?.id} />;
 };

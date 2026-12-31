@@ -59,7 +59,7 @@ export const TemplateC_DarkLuxe: FC<TemplateProps> = ({ data }) => {
           </section>
 
           <GallerySection photos={data.gallery} heading="Gallery" />
-          <RSVPSection coupleSlug={couple?.slug} heading="Join Us" note="Your presence is the only gift we need" />
+          <RSVPSection coupleSlug={couple?.slug} guestId={data.guestId} heading="Join Us" note="Your presence is the only gift we need" />
           <WishesSection wishes={data.wishes} coupleSlug={couple?.slug} heading="Wishes" />
         </main>
 

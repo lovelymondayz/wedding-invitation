@@ -15,6 +15,8 @@ export interface TemplateProps {
     wishes: Wish[];
     gifts: GiftInfo[];
     music: MusicTrack | null;
+    /** Set when the page was opened through a guest's personal link. */
+    guestId?: number;
   };
 }
 
