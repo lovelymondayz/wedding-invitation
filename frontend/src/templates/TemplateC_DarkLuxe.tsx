@@ -129,7 +129,7 @@ export const TemplateC_DarkLuxe: FC<TemplateProps> = ({ data }) => {
         <div className="max-w-xl mx-auto text-center">
           <h2 className="text-3xl md:text-4xl font-display text-surface mb-4">Join Us</h2>
           <p className="text-surface/40 mb-8">Your presence is the only gift we need</p>
-          <RSVPSection />
+          <RSVPSection coupleSlug={data.couple?.slug} />
         </div>
       </section>
 
@@ -137,7 +137,7 @@ export const TemplateC_DarkLuxe: FC<TemplateProps> = ({ data }) => {
       <section className="py-20 px-6">
         <div className="max-w-2xl mx-auto">
           <h2 className="text-3xl md:text-4xl font-display text-surface text-center mb-10">Wishes</h2>
-          <WishesSection wishes={data.wishes} />
+          <WishesSection wishes={data.wishes} coupleSlug={data.couple?.slug} />
         </div>
       </section>
 

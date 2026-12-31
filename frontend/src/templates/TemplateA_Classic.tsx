@@ -41,8 +41,8 @@ export const TemplateA_Classic: FC<TemplateProps> = ({ data }) => {
       <GallerySection photos={data.gallery} />
       {(data.couple?.video_url) && <VideoSection videoUrl={data.couple.video_url} videoType={data.couple.video_type} />}
       <MapSection couple={data.couple ?? undefined} />
-      <RSVPSection />
-      <WishesSection wishes={data.wishes} />
+      <RSVPSection coupleSlug={data.couple?.slug} />
+      <WishesSection wishes={data.wishes} coupleSlug={data.couple?.slug} />
       <GiftSection gifts={data.gifts} />
       <Footer couple={data.couple ?? undefined} />
       <FloatingNav />

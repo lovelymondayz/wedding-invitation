@@ -116,7 +116,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
         <div className="max-w-xl mx-auto text-center">
           <h2 className="text-3xl md:text-4xl font-semibold text-text mb-4">Are You Coming?</h2>
           <p className="text-text-muted mb-8">Let us know by {data.couple?.wedding_date ? new Date(data.couple.wedding_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : 'the wedding day'}</p>
-          <RSVPSection />
+          <RSVPSection coupleSlug={data.couple?.slug} />
         </div>
       </section>
 
@@ -124,7 +124,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
       <section className="py-20 px-6 bg-surface-alt">
         <div className="max-w-2xl mx-auto">
           <h2 className="text-3xl md:text-4xl font-semibold text-text text-center mb-10">Wishes</h2>
-          <WishesSection wishes={data.wishes} />
+          <WishesSection wishes={data.wishes} coupleSlug={data.couple?.slug} />
         </div>
       </section>
 
