@@ -1,6 +1,5 @@
 import { FC, useState } from 'react';
-import { motion } from 'framer-motion';
-import { FaPlay, FaPause, FaVolumeUp, FaVolumeMute } from 'react-icons/fa';
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 
 export const MusicPlayer: FC<{
   isPlaying: boolean;
@@ -11,40 +10,18 @@ export const MusicPlayer: FC<{
   const [showVolume, setShowVolume] = useState(false);
 
   return (
-    <motion.div
-      initial={{ x: 100, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      transition={{ delay: 1 }}
-      className="fixed top-4 right-4 z-40 bg-surface border border-border rounded-full p-2 flex items-center gap-2"
-    >
-      <button
-        onClick={onToggle}
-        className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary hover:bg-primary/30 transition-colors"
-        title={isPlaying ? 'Pause' : 'Play'}
-      >
-        {isPlaying ? <FaPause size={14} /> : <FaPlay size={14} />}
+    <div className="fixed right-3 top-3 z-40 flex items-center rounded-full border border-border bg-surface p-1 shadow-md">
+      <button type="button" onClick={onToggle} aria-label={isPlaying ? 'Pause music' : 'Play music'} className="flex h-touch w-touch items-center justify-center rounded-full bg-primary text-on-primary transition-colors duration-fast hover:bg-primary-hover">
+        {isPlaying ? <Pause size={20} strokeWidth={1.5} aria-hidden="true" /> : <Play size={20} strokeWidth={1.5} aria-hidden="true" />}
       </button>
-      <div className="relative">
-        <button
-          onClick={() => setShowVolume(!showVolume)}
-          className="w-10 h-10 rounded-full hover:bg-primary/10 flex items-center justify-center text-primary/60"
-        >
-          {volume === 0 ? <FaVolumeMute size={14} /> : <FaVolumeUp size={14} />}
-        </button>
-        {showVolume && (
-          <div className="absolute top-12 right-0 bg-surface border border-border rounded-lg p-3">
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.1"
-              value={volume}
-              onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-              className="w-24 accent-primary"
-            />
-          </div>
-        )}
-      </div>
-    </motion.div>
+      <button type="button" onClick={() => setShowVolume(!showVolume)} aria-label="Volume" aria-expanded={showVolume} className="flex h-touch w-touch items-center justify-center rounded-full text-text-muted transition-colors duration-fast hover:bg-surface-alt hover:text-text">
+        {volume === 0 ? <VolumeX size={20} strokeWidth={1.5} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={1.5} aria-hidden="true" />}
+      </button>
+      {showVolume && (
+        <div className="absolute right-0 top-full mt-2 rounded-lg border border-border bg-surface px-4 shadow-md">
+          <input type="range" min="0" max="1" step="0.1" value={volume} onChange={(e) => onVolumeChange(parseFloat(e.target.value))} aria-label="Music volume" className="h-touch w-32 accent-primary" />
+        </div>
+      )}
+    </div>
   );
 };

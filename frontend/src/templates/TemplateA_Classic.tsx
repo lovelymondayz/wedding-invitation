@@ -1,51 +1,33 @@
-import { FC, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import toast, { Toaster } from 'react-hot-toast';
+import { FC } from 'react';
 import { FloatingNav } from '../components/ui/FloatingNav';
-import { MusicPlayer } from '../components/ui/MusicPlayer';
-import { MusicEmbed } from '../components/ui/MusicEmbed';
+import { InvitationMusic } from '../components/ui/InvitationMusic';
+import { LookProvider } from '../components/ui/PageSection';
 import { HeroSection, CountdownSection, WeddingInfoSection, LoveStorySection, ScheduleSection, MapSection, GallerySection, VideoSection, RSVPSection, WishesSection, GiftSection, Footer } from '../components/sections';
-import { useMusic } from '../hooks/useMusic';
 import type { TemplateProps } from './types';
 
 /**
  * Template A: Classic Elegance
- * - Cream/gold/dark palette
- * - Glassmorphism cards
- * - Playfair Display serif headings
+ * Warm cream and gold, everything centred, set as a printed card with a plate mark.
  */
-export const TemplateA_Classic: FC<TemplateProps> = ({ data }) => {
-  const { isPlaying, volume, toggle, changeVolume, setMusicUrl, source } = useMusic();
-
-  useEffect(() => {
-    if (data.music?.url) setMusicUrl(data.music.url, data.music.source);
-  }, [data.music]);
-
-  return (
-    <div className="min-h-screen bg-surface-alt">
-      <Toaster position="top-center" toastOptions={{ style: { background: 'surface-alt', color: 'text' } }} />
-
-      {data.music && source === 'direct' && (
-        <MusicPlayer isPlaying={isPlaying} volume={volume} onToggle={toggle} onVolumeChange={changeVolume} />
-      )}
-
-      {data.music && source !== 'direct' && (
-        <MusicEmbed url={data.music.url} source={source || 'direct'} title={data.music.title} />
-      )}
-
-      <HeroSection couple={data.couple ?? undefined} />
-      <CountdownSection countdown={data.countdown ?? undefined} />
-      <WeddingInfoSection couple={data.couple ?? undefined} />
-      <LoveStorySection events={data.loveStory} />
-      <ScheduleSection events={data.schedule} />
-      <GallerySection photos={data.gallery} />
-      {(data.couple?.video_url) && <VideoSection videoUrl={data.couple.video_url} videoType={data.couple.video_type} />}
-      <MapSection couple={data.couple ?? undefined} />
-      <RSVPSection coupleSlug={data.couple?.slug} />
-      <WishesSection wishes={data.wishes} coupleSlug={data.couple?.slug} />
-      <GiftSection gifts={data.gifts} />
+export const TemplateA_Classic: FC<TemplateProps> = ({ data }) => (
+  <LookProvider value="classic">
+    <div className="theme-classic min-h-screen">
+      <InvitationMusic track={data.music} />
+      <main>
+        <HeroSection couple={data.couple ?? undefined} />
+        <CountdownSection countdown={data.countdown ?? undefined} />
+        <WeddingInfoSection couple={data.couple ?? undefined} />
+        <LoveStorySection events={data.loveStory} />
+        <ScheduleSection events={data.schedule} />
+        <GallerySection photos={data.gallery} />
+        {data.couple?.video_url && <VideoSection videoUrl={data.couple.video_url} videoType={data.couple.video_type} />}
+        <MapSection couple={data.couple ?? undefined} />
+        <RSVPSection coupleSlug={data.couple?.slug} />
+        <WishesSection wishes={data.wishes} coupleSlug={data.couple?.slug} />
+        <GiftSection gifts={data.gifts} />
+      </main>
       <Footer couple={data.couple ?? undefined} />
       <FloatingNav />
     </div>
-  );
-};
+  </LookProvider>
+);

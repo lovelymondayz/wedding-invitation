@@ -1,6 +1,7 @@
-/**
- * Sample data for template preview
- */
+// Always ahead of today, so the preview shows a running countdown.
+const SAMPLE_DATE = `${new Date().getFullYear() + 1}-09-15`;
+
+/** Sample data for template preview */
 export const SAMPLE_DATA = {
   couple: {
     id: 'sample',
@@ -12,7 +13,7 @@ export const SAMPLE_DATA = {
     couple_photo_url: '',
     story: 'We met at a coffee shop in 2020. After 4 years of adventures, we\'re ready to say I do!',
     quote: 'And so the adventure begins...',
-    wedding_date: '2026-09-15',
+    wedding_date: SAMPLE_DATE,
     wedding_time: '10:00',
     ceremony_time: '10:00',
     reception_time: '13:00',
@@ -33,7 +34,7 @@ export const SAMPLE_DATA = {
     updated_at: '2026-08-16',
   },
   countdown: {
-    wedding_date: '2026-09-15',
+    wedding_date: SAMPLE_DATE,
     wedding_time: '10:00',
     ceremony_time: '10:00',
     reception_time: '13:00',

@@ -1,5 +1,5 @@
-import { FC, useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { FC, useState } from 'react';
+import { ChevronUp, Music } from 'lucide-react';
 
 interface MusicEmbedProps {
   url: string;
@@ -29,69 +29,56 @@ function getEmbedUrl(url: string, source: string): string | null {
   }
 
   if (source === 'soundcloud') {
-    return `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%23d4a574&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true`;
+    return `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%237b2d3b&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true`;
   }
 
   return null;
 }
 
+/**
+ * The provider's own player has the play button; ours only shows or hides it.
+ * Hiding keeps the frame mounted, so the song goes on.
+ */
 export const MusicEmbed: FC<MusicEmbedProps> = ({ url, source, title }) => {
   const embedUrl = getEmbedUrl(url, source);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const pill = 'flex h-touch max-w-full items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-text shadow-md transition-colors duration-fast hover:bg-surface-alt';
 
   if (!embedUrl) {
     return (
-      <div className="fixed top-4 right-4 z-40 bg-surface border border-border rounded-md p-3 text-text-muted text-sm">
-        Unsupported music source
-      </div>
+      <a href={url} target="_blank" rel="noopener noreferrer" className={`fixed right-3 top-3 z-40 ${pill}`}>
+        <Music size={20} strokeWidth={1.5} className="shrink-0 text-primary" aria-hidden="true" />
+        <span className="truncate">{title || 'Music'}</span>
+      </a>
     );
   }
 
-  const togglePlay = () => {
-    if (!iframeRef.current) return;
-    const iframe = iframeRef.current;
-    
-    if (source === 'spotify') {
-      // Spotify embed uses postMessage
-      iframe.contentWindow?.postMessage({ command: isPlaying ? 'pause' : 'play' }, '*');
-    } else if (source === 'youtube') {
-      iframe.contentWindow?.postMessage(
-        JSON.stringify({ event: 'command', func: isPlaying ? 'pauseVideo' : 'playVideo' }),
-        '*'
-      );
-    }
-    setIsPlaying(!isPlaying);
-  };
-
   return (
-    <motion.div
-      initial={{ x: 100, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      transition={{ delay: 1 }}
-      className="fixed top-4 right-4 z-40 bg-surface border border-border rounded-md p-3 flex flex-col items-end gap-2 max-w-sm"
-    >
-      <div className="flex items-center gap-2 w-full">
-        <button
-          onClick={togglePlay}
-          className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary hover:bg-primary/30 transition-colors shrink-0"
-          title={isPlaying ? 'Pause' : 'Play'}
-        >
-          {isPlaying ? '⏸' : '▶'}
-        </button>
-        <span className="text-text-muted text-xs truncate flex-1">{title || 'Music'}</span>
-      </div>
-      <iframe
-        ref={iframeRef}
-        src={embedUrl}
-        width="260"
-        height={source === 'spotify' ? '80' : '150'}
-        frameBorder="0"
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-        loading="lazy"
-        title={title || 'Music player'}
-        className="rounded-lg"
-      />
-    </motion.div>
+    <div className="fixed right-3 top-3 z-40 flex w-72 flex-col items-end gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen(!open);
+          setLoaded(true);
+        }}
+        className={pill}
+      >
+        {open ? <ChevronUp size={20} strokeWidth={1.5} className="shrink-0 text-primary" aria-hidden="true" /> : <Music size={20} strokeWidth={1.5} className="shrink-0 text-primary" aria-hidden="true" />}
+        <span className="truncate">{title || 'Music'}</span>
+      </button>
+      {loaded && (
+        <iframe
+          src={embedUrl}
+          height={source === 'spotify' ? '80' : '150'}
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          title={title || 'Music player'}
+          tabIndex={open ? undefined : -1}
+          aria-hidden={!open}
+          className={`w-full rounded-lg border border-border bg-surface shadow-md ${open ? '' : 'pointer-events-none absolute opacity-0'}`}
+        />
+      )}
+    </div>
   );
 };

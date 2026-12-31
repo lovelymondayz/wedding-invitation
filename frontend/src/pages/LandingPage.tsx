@@ -1,12 +1,12 @@
 import { FC, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { InvitePopup } from '../components/ui/InvitePopup';
 import * as api from '../api/services';
 import type { Couple, CountdownInfo, LoveStoryEvent, ScheduleEvent, GalleryPhoto, Wish, GiftInfo, MusicTrack, Guest } from '../api/types';
 import { getTemplate } from '../templates/registry';
 import type { TemplateProps } from '../templates/types';
-import { Search } from 'lucide-react'
+import { Loading } from '../components/ui/Loading';
+import { Notice } from '../components/ui/Notice';
 
 interface LandingPageData {
   couple: Couple | null;
@@ -68,27 +68,14 @@ export const LandingPage: FC = () => {
   }, [coupleSlug]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-          className="w-12 h-12 border-4 border-border-strong border-t-gold rounded-full"
-        />
-      </div>
-    );
+    return <Loading label="Opening the invitation" full />;
   }
 
   if (notFound) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-alt px-4">
-        <div className="text-center max-w-md">
-          <div className="text-6xl mb-6"><Search size={64} strokeWidth={1.5} aria-hidden="true" /></div>
-          <h1 className="font-display text-3xl text-text mb-4">Page Not Found</h1>
-          <p className="text-text-muted mb-8">The wedding page you're looking for doesn't exist. The link may be incorrect or the invitation may have been removed.</p>
-          <a href="/" className="btn-primary">Back to home</a>
-        </div>
-      </div>
+      <Notice title="Page Not Found">
+        The wedding page you're looking for doesn't exist. The link may be incorrect or the invitation may have been removed.
+      </Notice>
     );
   }
 

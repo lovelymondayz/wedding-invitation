@@ -1,60 +1,51 @@
-import { motion } from 'framer-motion';
+import { FC, ReactNode, createContext, useContext } from 'react';
+import { Reveal } from './Reveal';
 
-interface PageSectionProps {
+/** The three templates share their sections; the look decides how those sections are set. */
+export type Look = 'classic' | 'bold' | 'luxe';
+
+const LookContext = createContext<Look>('classic');
+export const LookProvider = LookContext.Provider;
+export const useLook = () => useContext(LookContext);
+
+export interface SectionCopy {
+  /** Replaces the section's own title as the heading; the own title then sits above it. */
+  heading?: string;
+  /** Extra line under the heading. */
+  note?: string;
+}
+
+interface PageSectionProps extends SectionCopy {
   id: string;
-  className?: string;
-  children: React.ReactNode;
+  title: string;
+  subtitle?: string;
   alternate?: boolean;
+  /** Content gets the full container instead of a reading column. */
+  wide?: boolean;
+  children: ReactNode;
 }
 
-export function PageSection({ id, className = '', children, alternate }: PageSectionProps) {
-  return (
-    <motion.section
-      id={id}
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1.0] }}
-      className={`py-20 px-4 md:px-8 ${alternate ? 'bg-surface-alt' : ''} ${className}`}
-    >
-      <div className="max-w-6xl mx-auto">
-        {children}
-      </div>
-    </motion.section>
-  );
-}
+export const PageSection: FC<PageSectionProps> = ({ id, title, subtitle, heading, note, alternate, wide, children }) => {
+  const look = useLook();
+  const own = heading && heading.toLowerCase() !== title.toLowerCase() ? title : null;
+  const bold = look === 'bold';
+  const headingClass = {
+    classic: 'font-display text-title',
+    bold: 'text-title font-semibold tracking-tight',
+    luxe: 'font-display text-title italic text-primary',
+  }[look];
 
-export function SectionTitle({ children, subtitle }: { children: React.ReactNode; subtitle?: string }) {
   return (
-    <div className="text-center mb-16">
-      <div className="ornament-divider mb-4">
-        <span className="text-primary/60 text-xs tracking-[0.3em] uppercase">✦</span>
-      </div>
-      <h2 className="font-display text-4xl md:text-5xl lg:text-6xl text-text mb-4 tracking-tight">
-        {children}
-      </h2>
-      {subtitle && (
-        <p className="text-text-muted text-base md:text-lg max-w-xl mx-auto leading-relaxed font-light">
-          {subtitle}
-        </p>
-      )}
-      <div className="mt-6 mx-auto w-16 h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
-    </div>
+    <section id={id} className={`scroll-mt-4 px-4 py-16 md:px-8 md:py-24 ${alternate ? 'bg-surface-alt' : ''}`}>
+      <Reveal className={`mx-auto ${bold ? 'max-w-6xl lg:grid lg:grid-cols-3 lg:gap-12' : wide ? 'max-w-5xl' : 'max-w-2xl'}`}>
+        <div className={`mb-10 ${bold ? 'lg:mb-0' : 'text-center'}`}>
+          {own && <p className={`mb-2 font-semibold ${look === 'luxe' ? 'text-text-muted' : 'text-primary'}`}>{own}</p>}
+          <h2 className={headingClass}>{heading || title}</h2>
+          {note && <p className="mt-3 text-lg text-text">{note}</p>}
+          {subtitle && <p className="mt-3 text-text-muted">{subtitle}</p>}
+        </div>
+        <div className={bold ? 'lg:col-span-2' : ''}>{children}</div>
+      </Reveal>
+    </section>
   );
-}
-
-export function GlassCard({ children, className = '', hover = false }: {
-  children: React.ReactNode;
-  className?: string;
-  hover?: boolean;
-}) {
-  return (
-    <motion.div
-      whileHover={hover ? { y: -2 } : undefined}
-      transition={{ duration: 0.3 }}
-      className={`bg-surface border border-border rounded-md p-6 md:p-8 ${hover ? 'hover:border-border-strong' : ''} ${className}`}
-    >
-      {children}
-    </motion.div>
-  );
-}
+};

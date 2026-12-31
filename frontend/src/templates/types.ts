@@ -19,11 +19,3 @@ export interface TemplateProps {
 }
 
 export type TemplateComponent = FC<TemplateProps>;
-
-export interface TemplateDefinition {
-  id: number;
-  name: string;
-  description: string;
-  thumbnail: string;
-  component: TemplateComponent;
-}

@@ -1,147 +1,85 @@
-import { FC, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Toaster } from 'react-hot-toast';
-import { HeroSection, CountdownSection, WeddingInfoSection, LoveStorySection, ScheduleSection, GallerySection, RSVPSection, WishesSection, GiftSection, Footer } from '../components/sections';
-import { MusicPlayer } from '../components/ui/MusicPlayer';
-import { MusicEmbed } from '../components/ui/MusicEmbed';
-import { useMusic } from '../hooks/useMusic';
+import { FC } from 'react';
+import { InvitationMusic } from '../components/ui/InvitationMusic';
+import { LookProvider } from '../components/ui/PageSection';
+import { CountdownSection, GallerySection, RSVPSection, WishesSection, GiftSection } from '../components/sections';
 import { formatDate, LONG_DATE } from '../utils/date';
 import type { TemplateProps } from './types';
 
 /**
  * Template B: Gen-Z Minimal
- * - White background, Inter sans-serif only
- * - Bold accent colors (primary)
- * - Instagram-story vibe, big photo hero
- * - Clean spacing
+ * White page, sans-serif only, oversized left-aligned names, one block of solid colour, a square photo feed.
  */
 export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
-  const { isPlaying, volume, toggle, changeVolume, setMusicUrl, source } = useMusic();
-
-  useEffect(() => {
-    if (data.music?.url) setMusicUrl(data.music.url, data.music.source);
-  }, [data.music]);
+  const { couple } = data;
+  const groom = couple?.groom_name || 'Alex';
+  const bride = couple?.bride_name || 'Sam';
+  const date = couple?.wedding_date;
 
   return (
-    <div className="min-h-screen bg-surface font-sans">
-      <Toaster position="top-center" />
-
-      {data.music && source === 'direct' && (
-        <MusicPlayer isPlaying={isPlaying} volume={volume} onToggle={toggle} onVolumeChange={changeVolume} />
-      )}
-
-      {data.music && source !== 'direct' && (
-        <MusicEmbed url={data.music.url} source={source || 'direct'} title={data.music.title} />
-      )}
-
-      {/* Hero - Full screen with big photo */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-surface-alt">
-        <div className="absolute inset-0 opacity-10" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000'%3E%3Ccircle cx='20' cy='20' r='1'/%3E%3C/g%3E%3C/svg%3E")`,
-          backgroundSize: '40px 40px',
-        }} />
-        
-        {data.couple?.couple_photo_url && (
-          <div className="absolute inset-0">
-            <img src={data.couple.couple_photo_url} alt="" className="w-full h-full object-cover opacity-30" />
-          </div>
-        )}
-
-        <div className="relative z-10 text-center px-6 max-w-3xl">
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="uppercase tracking-[0.3em] text-xs md:text-sm mb-6 text-primary font-medium"
-          >
-            We're Getting Married
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold text-text mb-4 tracking-tight"
-          >
-            {data.couple?.groom_name || 'Alex'} & {data.couple?.bride_name || 'Sam'}
-          </motion.h1>
-          {data.couple?.wedding_date && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
-              className="text-xl text-text-muted font-light"
-            >
-              {formatDate(data.couple.wedding_date, LONG_DATE)}
-            </motion.p>
-          )}
-          {data.couple?.venue_name && (
-            <p className="mt-2 text-text-subtle text-sm">{data.couple.venue_name}</p>
-          )}
-        </div>
-      </section>
-
-      {/* Countdown */}
-      <CountdownSection countdown={data.countdown ?? undefined} />
-
-      {/* Wedding Info */}
-      <section className="py-20 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-semibold text-text mb-8">When & Where</h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="p-6 rounded-md bg-surface-alt">
-              <p className="text-xs uppercase tracking-wider text-primary mb-2">Date</p>
-              <p className="text-lg font-medium text-text">
-                {data.couple?.wedding_date ? formatDate(data.couple.wedding_date, LONG_DATE) : 'TBA'}
-              </p>
+    <LookProvider value="bold">
+      <div className="theme-bold min-h-screen">
+        <InvitationMusic track={data.music} />
+        <main>
+          <section className="mx-auto grid min-h-screen max-w-6xl content-center gap-10 px-4 py-20 md:px-8 lg:grid-cols-5 lg:items-center">
+            <div className="animate-enter lg:col-span-3">
+              <p className="font-semibold text-primary">We're Getting Married</p>
+              <h1 className="mt-5 text-names font-semibold tracking-tight">
+                {groom} <span className="text-primary">&</span> {bride}
+              </h1>
+              {date && <p className="mt-6 text-xl">{formatDate(date, LONG_DATE)}</p>}
+              {couple?.venue_name && <p className="mt-1 text-text-muted">{couple.venue_name}</p>}
             </div>
-            <div className="p-6 rounded-md bg-surface-alt">
-              <p className="text-xs uppercase tracking-wider text-primary mb-2">Venue</p>
-              <p className="text-lg font-medium text-text">{data.couple?.venue_name || 'TBA'}</p>
-              {data.couple?.venue_address && <p className="text-sm text-text-muted mt-1">{data.couple.venue_address}</p>}
+            <div className="lg:col-span-2">
+              {couple?.couple_photo_url ? (
+                <img src={couple.couple_photo_url} alt={`${groom} & ${bride}`} className="aspect-[4/5] w-full rounded-xl object-cover" />
+              ) : (
+                date && (
+                  <div className="flex flex-col justify-between gap-10 rounded-xl bg-primary p-7 text-on-primary lg:aspect-[4/5]" aria-hidden="true">
+                    <p className="text-xl font-semibold">{formatDate(date, { month: 'long' })}</p>
+                    <p className="text-names font-semibold tabular-nums tracking-tight">{formatDate(date, { day: 'numeric' })}</p>
+                    <p className="text-xl font-semibold">{formatDate(date, { year: 'numeric' })}</p>
+                  </div>
+                )
+              )}
             </div>
+          </section>
+
+          <CountdownSection countdown={data.countdown ?? undefined} />
+
+          <section className="px-4 py-16 md:px-8 md:py-24">
+            <div className="mx-auto max-w-6xl">
+              <h2 className="text-title font-semibold tracking-tight">When & Where</h2>
+              <dl className="mt-8 grid gap-8 border-t-2 border-text pt-6 md:grid-cols-2">
+                <div>
+                  <dt className="font-semibold text-primary">Date</dt>
+                  <dd className="mt-1 text-2xl font-semibold">{date ? formatDate(date, LONG_DATE) : 'TBA'}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-primary">Venue</dt>
+                  <dd className="mt-1 text-2xl font-semibold">{couple?.venue_name || 'TBA'}</dd>
+                  {couple?.venue_address && <dd className="mt-1 text-text-muted">{couple.venue_address}</dd>}
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <GallerySection photos={data.gallery} heading="Our Moments" />
+          <RSVPSection
+            coupleSlug={couple?.slug}
+            heading="Are You Coming?"
+            note={`Let us know by ${date ? formatDate(date, { month: 'long', day: 'numeric' }) : 'the wedding day'}`}
+          />
+          <WishesSection wishes={data.wishes} coupleSlug={couple?.slug} heading="Wishes" />
+          <GiftSection gifts={data.gifts} heading="Gift" />
+        </main>
+
+        <footer className="px-4 py-12 md:px-8">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t-2 border-text pt-6">
+            <p className="text-xl font-semibold">{couple?.groom_name} & {couple?.bride_name}</p>
+            <p className="text-sm text-text-muted">Made with WeddingInv</p>
           </div>
-        </div>
-      </section>
-
-      {/* Gallery */}
-      <section className="py-20 px-6 bg-surface-alt">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-semibold text-text text-center mb-10">Our Moments</h2>
-          <GallerySection photos={data.gallery} />
-        </div>
-      </section>
-
-      {/* RSVP */}
-      <section className="py-20 px-6">
-        <div className="max-w-xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-semibold text-text mb-4">Are You Coming?</h2>
-          <p className="text-text-muted mb-8">Let us know by {data.couple?.wedding_date ? formatDate(data.couple.wedding_date, { month: 'long', day: 'numeric' }) : 'the wedding day'}</p>
-          <RSVPSection coupleSlug={data.couple?.slug} />
-        </div>
-      </section>
-
-      {/* Wishes */}
-      <section className="py-20 px-6 bg-surface-alt">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-semibold text-text text-center mb-10">Wishes</h2>
-          <WishesSection wishes={data.wishes} coupleSlug={data.couple?.slug} />
-        </div>
-      </section>
-
-      {/* Gift */}
-      {data.gifts.length > 0 && (
-        <section className="py-20 px-6">
-          <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-semibold text-text mb-10">Gift</h2>
-            <GiftSection gifts={data.gifts} />
-          </div>
-        </section>
-      )}
-
-      {/* Footer */}
-      <footer className="py-10 px-6 bg-text text-text-muted text-center text-sm">
-        <p className="font-medium text-surface mb-2">{data.couple?.groom_name} & {data.couple?.bride_name}</p>
-        <p>Made with WeddingInv</p>
-      </footer>
-    </div>
+        </footer>
+      </div>
+    </LookProvider>
   );
 };
