@@ -7,7 +7,7 @@ import { BatchUpload } from './BatchUpload';
 import { getAllTemplates } from '../../templates/registry';
 import type { TemplateDefinition } from '../../templates/types';
 import { SAMPLE_DATA } from '../../templates/sampleData';
-import { Camera, Check, CircleCheck, CircleX, Gem, Mail, MessageSquare, Moon, Users, Zap } from 'lucide-react'
+import { Camera, Check, CircleCheck, CircleX, Gem, Hourglass, Mail, MessageSquare, Moon, Users, Zap } from 'lucide-react'
 
 // Helper to get coupleSlug from URL
 const useCoupleSlug = () => useParams<{ coupleSlug: string }>().coupleSlug || '';
@@ -29,7 +29,7 @@ export const Overview: FC = () => {
     { label: 'Total Guests', value: stats?.total_guests || 0, icon: Users },
     { label: 'Attending', value: stats?.attending || 0, icon: CircleCheck },
     { label: 'Not Attending', value: stats?.not_attending || 0, icon: CircleX },
-    { label: 'Pending', value: stats?.pending || 0, icon: '⏳' },
+    { label: 'Pending', value: stats?.pending || 0, icon: Hourglass },
     { label: 'Total RSVPs', value: stats?.total_rsvps || 0, icon: Mail },
     { label: 'Total Wishes', value: stats?.total_wishes || 0, icon: MessageSquare },
     { label: 'Gallery Photos', value: stats?.gallery_count || 0, icon: Camera },
