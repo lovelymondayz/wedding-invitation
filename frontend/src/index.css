@@ -1,53 +1,59 @@
+@import './fonts.css';
+@import './themes.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  * { @apply m-0 p-0 box-border; }
   html { @apply scroll-smooth; }
-  body {
-    @apply font-sans bg-bg text-text overflow-x-hidden antialiased;
-  }
+  body { @apply font-sans bg-bg text-text overflow-x-hidden antialiased; }
+  .theme-classic, .theme-bold, .theme-luxe { @apply bg-bg text-text; }
+  .theme-luxe { color-scheme: dark; }
+  h1, h2, h3, p, dd, td, span, li { overflow-wrap: anywhere; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-primary; }
+  .on-primary-surface :focus-visible { @apply outline-on-primary; }
 }
 
 @layer components {
-  /* Typography utilities */
-  .font-display { font-family: 'Cormorant Garamond', 'Playfair Display', serif; }
-  .font-script { font-family: 'Playfair Display', Georgia, serif; font-style: italic; }
-
-  /* Ornamental divider */
-  .ornament-divider {
-    @apply flex items-center justify-center gap-3 mx-auto w-fit;
-  }
-  .ornament-divider::before,
-  .ornament-divider::after {
-    content: '';
-    @apply block w-10 h-px;
-    background: linear-gradient(90deg, transparent, theme('colors.primary'));
-  }
-  .ornament-divider::after {
-    background: linear-gradient(90deg, theme('colors.primary'), transparent);
-  }
-
-  /* Buttons */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover active:bg-primary-active text-text font-medium tracking-wide px-8 py-3.5 rounded-full shadow-sm transition-colors duration-fast;
+    @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-center font-semibold text-on-primary shadow-sm transition-colors duration-fast hover:bg-primary-hover active:bg-primary-active disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 bg-transparent text-primary font-medium tracking-wide px-8 py-3.5 rounded-full border border-primary/50 hover:bg-primary-subtle transition-colors duration-fast;
+    @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-full border border-border-strong bg-transparent px-6 py-2.5 text-center font-semibold text-primary transition-colors duration-fast hover:bg-primary-subtle active:border-primary disabled:cursor-not-allowed disabled:opacity-60;
   }
+  /* Quiet row action in the admin area. */
+  .btn-quiet {
+    @apply inline-flex min-h-touch min-w-touch items-center justify-center gap-2 rounded-md px-3 text-sm font-semibold text-primary transition-colors duration-fast hover:bg-primary-subtle active:bg-surface-alt disabled:opacity-60;
+  }
+  .btn-danger { @apply btn-quiet text-danger hover:bg-danger-subtle; }
 
-  /* Section backgrounds */
-  .section-alt { @apply bg-surface-alt; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-text; }
+  .hint { @apply mt-1.5 text-sm text-text-muted; }
+  .field {
+    @apply block min-h-touch w-full rounded-md border border-border-strong bg-surface px-3.5 py-2.5 text-base text-text transition-colors duration-fast placeholder:text-text-subtle hover:border-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary;
+  }
+  .field[aria-invalid='true'] { @apply border-danger focus:ring-danger; }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { @apply w-1.5; }
-  ::-webkit-scrollbar-track { @apply bg-bg; }
-  ::-webkit-scrollbar-thumb { @apply bg-primary/40 rounded-full; }
+  .panel { @apply rounded-xl border border-border bg-surface shadow-sm; }
 
-  /* Masonry gallery */
-  .masonry { @apply columns-3 gap-4; }
-  @media (max-width: 768px) { .masonry { @apply columns-2; } }
-  @media (max-width: 480px) { .masonry { @apply columns-1; } }
-  .masonry-item { @apply break-inside-avoid mb-4; }
+  /* The letterpress card: a plate mark pressed into the sheet, and type with a pressed edge. */
+  .press-card { @apply relative rounded-sm border border-border bg-surface shadow-md; }
+  .press-card::before {
+    content: '';
+    @apply pointer-events-none absolute inset-2.5 border border-border-strong opacity-50;
+  }
+  .pressed { text-shadow: 0 1px 0 rgb(255 255 255 / 0.9), 0 -1px 0 rgb(var(--text) / 0.18); }
+
+  /* The back of the envelope: an open flap behind the card and a pocket in front of it. */
+  .envelope-flap { clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+
+  .reveal { opacity: 0; transform: translateY(8px); }
+  .reveal[data-shown='true'] { opacity: 1; transform: none; transition: opacity 480ms ease-out, transform 480ms ease-out; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .reveal { transform: none; }
 }

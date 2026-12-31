@@ -1,0 +1,73 @@
+/* Colour tokens as RGB channels. :root is the platform, each template sets its own. See DESIGN.md. */
+:root {
+  --bg: 247 243 243; /* #F7F3F3 */
+  --surface: 255 255 255; /* #FFFFFF */
+  --surface-alt: 239 232 233; /* #EFE8E9 */
+  --border: 225 214 216; /* #E1D6D8 */
+  --border-strong: 148 121 126; /* #94797E */
+  --text: 43 24 28; /* #2B181C */
+  --text-muted: 106 80 86; /* #6A5056 */
+  --text-subtle: 117 91 97; /* #755B61 */
+  --primary: 123 45 59; /* #7B2D3B */
+  --primary-hover: 103 36 48; /* #672430 */
+  --primary-active: 83 27 38; /* #531B26 */
+  --primary-subtle: 246 234 236; /* #F6EAEC */
+  --on-primary: 255 255 255; /* #FFFFFF */
+  --success: 43 102 68; /* #2B6644 */
+  --success-subtle: 227 240 232; /* #E3F0E8 */
+  --warning: 127 83 0; /* #7F5300 */
+  --warning-subtle: 250 239 217; /* #FAEFD9 */
+  --danger: 179 38 30; /* #B3261E */
+  --danger-subtle: 251 232 230; /* #FBE8E6 */
+  --info: 31 92 139; /* #1F5C8B */
+  --info-subtle: 226 238 246; /* #E2EEF6 */
+}
+
+.theme-classic {
+  --bg: 251 245 234; /* #FBF5EA */
+  --surface: 255 253 248; /* #FFFDF8 */
+  --surface-alt: 244 234 217; /* #F4EAD9 */
+  --border: 230 214 188; /* #E6D6BC */
+  --border-strong: 151 121 79; /* #97794F */
+  --text: 44 24 16; /* #2C1810 */
+  --text-muted: 107 78 59; /* #6B4E3B */
+  --text-subtle: 117 89 67; /* #755943 */
+  --primary: 133 89 42; /* #85592A */
+  --primary-hover: 111 73 32; /* #6F4920 */
+  --primary-active: 90 58 24; /* #5A3A18 */
+  --primary-subtle: 247 236 217; /* #F7ECD9 */
+}
+
+.theme-bold {
+  --bg: 255 255 255; /* #FFFFFF */
+  --surface-alt: 244 242 242; /* #F4F2F2 */
+  --border: 222 218 218; /* #DEDADA */
+  --border-strong: 128 120 120; /* #807878 */
+  --text: 22 17 18; /* #161112 */
+  --text-muted: 92 83 85; /* #5C5355 */
+  --text-subtle: 102 93 95; /* #665D5F */
+}
+
+.theme-luxe {
+  --bg: 18 13 11; /* #120D0B */
+  --surface: 31 24 20; /* #1F1814 */
+  --surface-alt: 25 19 16; /* #191310 */
+  --border: 61 48 40; /* #3D3028 */
+  --border-strong: 138 112 90; /* #8A705A */
+  --text: 246 236 221; /* #F6ECDD */
+  --text-muted: 194 174 152; /* #C2AE98 */
+  --text-subtle: 173 153 132; /* #AD9984 */
+  --primary: 221 178 122; /* #DDB27A */
+  --primary-hover: 232 196 149; /* #E8C495 */
+  --primary-active: 205 160 103; /* #CDA067 */
+  --primary-subtle: 46 35 27; /* #2E231B */
+  --on-primary: 27 18 12; /* #1B120C */
+  --success: 140 203 163; /* #8CCBA3 */
+  --success-subtle: 29 46 36; /* #1D2E24 */
+  --warning: 230 190 110; /* #E6BE6E */
+  --warning-subtle: 51 40 15; /* #33280F */
+  --danger: 242 161 154; /* #F2A19A */
+  --danger-subtle: 58 27 24; /* #3A1B18 */
+  --info: 156 199 230; /* #9CC7E6 */
+  --info-subtle: 24 42 56; /* #182A38 */
+}
