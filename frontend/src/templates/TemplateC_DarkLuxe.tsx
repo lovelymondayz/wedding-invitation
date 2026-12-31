@@ -5,6 +5,7 @@ import { GallerySection, RSVPSection, WishesSection, CountdownSection } from '..
 import { MusicPlayer } from '../components/ui/MusicPlayer';
 import { MusicEmbed } from '../components/ui/MusicEmbed';
 import { useMusic } from '../hooks/useMusic';
+import { formatDate, LONG_DATE } from '../utils/date';
 import type { TemplateProps } from './types';
 
 /**
@@ -66,9 +67,7 @@ export const TemplateC_DarkLuxe: FC<TemplateProps> = ({ data }) => {
             >
               <div className="w-16 h-px bg-gold-400/40 mx-auto mb-6" />
               <p className="text-gold-400/80 font-light tracking-widest text-sm md:text-base">
-                {new Date(data.couple.wedding_date).toLocaleDateString('en-US', {
-                  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-                })}
+                {formatDate(data.couple.wedding_date, LONG_DATE)}
               </p>
             </motion.div>
           )}
@@ -101,7 +100,7 @@ export const TemplateC_DarkLuxe: FC<TemplateProps> = ({ data }) => {
             <div className="p-6 rounded-md bg-surface/5 border border-border">
               <p className="text-xs uppercase tracking-wider text-gold-400/70 mb-3">When</p>
               <p className="text-xl font-display text-surface">
-                {data.couple?.wedding_date ? new Date(data.couple.wedding_date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : 'TBA'}
+                {data.couple?.wedding_date ? formatDate(data.couple.wedding_date, LONG_DATE) : 'TBA'}
               </p>
               {data.couple?.wedding_time && <p className="text-surface/50 text-sm mt-1">at {data.couple.wedding_time}</p>}
             </div>

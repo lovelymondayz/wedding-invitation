@@ -5,6 +5,7 @@ import { HeroSection, CountdownSection, WeddingInfoSection, LoveStorySection, Sc
 import { MusicPlayer } from '../components/ui/MusicPlayer';
 import { MusicEmbed } from '../components/ui/MusicEmbed';
 import { useMusic } from '../hooks/useMusic';
+import { formatDate, LONG_DATE } from '../utils/date';
 import type { TemplateProps } from './types';
 
 /**
@@ -69,9 +70,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
               transition={{ delay: 0.4 }}
               className="text-xl text-text-muted font-light"
             >
-              {new Date(data.couple.wedding_date).toLocaleDateString('en-US', {
-                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-              })}
+              {formatDate(data.couple.wedding_date, LONG_DATE)}
             </motion.p>
           )}
           {data.couple?.venue_name && (
@@ -91,7 +90,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
             <div className="p-6 rounded-md bg-surface-alt">
               <p className="text-xs uppercase tracking-wider text-primary mb-2">Date</p>
               <p className="text-lg font-medium text-text">
-                {data.couple?.wedding_date ? new Date(data.couple.wedding_date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : 'TBA'}
+                {data.couple?.wedding_date ? formatDate(data.couple.wedding_date, LONG_DATE) : 'TBA'}
               </p>
             </div>
             <div className="p-6 rounded-md bg-surface-alt">
@@ -115,7 +114,7 @@ export const TemplateB_GenZ: FC<TemplateProps> = ({ data }) => {
       <section className="py-20 px-6">
         <div className="max-w-xl mx-auto text-center">
           <h2 className="text-3xl md:text-4xl font-semibold text-text mb-4">Are You Coming?</h2>
-          <p className="text-text-muted mb-8">Let us know by {data.couple?.wedding_date ? new Date(data.couple.wedding_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : 'the wedding day'}</p>
+          <p className="text-text-muted mb-8">Let us know by {data.couple?.wedding_date ? formatDate(data.couple.wedding_date, { month: 'long', day: 'numeric' }) : 'the wedding day'}</p>
           <RSVPSection coupleSlug={data.couple?.slug} />
         </div>
       </section>

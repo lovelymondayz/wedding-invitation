@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { PageSection, SectionTitle, GlassCard } from '../ui/PageSection';
 import type { Couple, CountdownInfo } from '../../api/types';
 import { submitRSVP, submitWish } from '../../api/services';
+import { formatDate, LONG_DATE, today } from '../../utils/date';
 import { useCountdown } from '../../hooks/useCountdown';
 import { CalendarDays, Camera, ChevronLeft, ChevronRight, Church, Clock, Mail, Map, MapPin, PartyPopper, Shirt, Smartphone, X } from 'lucide-react'
 
@@ -59,9 +60,7 @@ export const HeroSection: FC<{ couple?: Couple }> = ({ couple }) => {
           >
             <div className="w-12 h-px bg-primary/40 mx-auto mb-6" />
             <p className="text-primary font-light text-lg md:text-xl tracking-wider">
-              {new Date(couple.wedding_date).toLocaleDateString('en-US', {
-                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-              })}
+              {formatDate(couple.wedding_date, LONG_DATE)}
             </p>
           </motion.div>
         )}
@@ -115,9 +114,10 @@ export const CountdownSection: FC<{ countdown?: CountdownInfo }> = ({ countdown 
     { label: 'Seconds', value: timeLeft.seconds },
   ];
 
-  const isWeddingDay = timeLeft.days === 0 && timeLeft.hours === 0 && timeLeft.minutes === 0 && timeLeft.seconds === 0;
+  if (!targetDate || targetDate.slice(0, 10) < today()) return null;
 
-  if (!targetDate) return null;
+  const isOver = timeLeft.days === 0 && timeLeft.hours === 0 && timeLeft.minutes === 0 && timeLeft.seconds === 0;
+  const isWeddingDay = isOver && targetDate.slice(0, 10) === today();
 
   return (
     <PageSection id="countdown" alternate>
@@ -156,7 +156,7 @@ export const CountdownSection: FC<{ countdown?: CountdownInfo }> = ({ countdown 
 export const WeddingInfoSection: FC<{ couple?: Couple }> = ({ couple }) => {
   if (!couple) return null;
   const info = [
-    { icon: CalendarDays, title: 'Date', value: couple.wedding_date ? new Date(couple.wedding_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'TBD' },
+    { icon: CalendarDays, title: 'Date', value: couple.wedding_date ? formatDate(couple.wedding_date, LONG_DATE) : 'TBD' },
     { icon: Clock, title: 'Time', value: couple.wedding_time ? couple.wedding_time.substring(0,5) : 'TBD' },
     { icon: MapPin, title: 'Venue', value: couple.venue_name || 'TBD' },
     { icon: Map, title: 'Address', value: couple.venue_address || 'TBD' },
