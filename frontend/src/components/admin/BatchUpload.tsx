@@ -1,8 +1,7 @@
 import { FC, useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { compressImages } from '../../utils/compressImage';
-import { Camera } from 'lucide-react'
+import { Camera, X } from 'lucide-react';
 
 interface BatchUploadProps {
   coupleSlug: string;
@@ -66,7 +65,7 @@ export const BatchUpload: FC<BatchUploadProps> = ({ coupleSlug, onUploaded }) =>
       if (res.ok) {
         const successCount = data.results?.filter((r: any) => !r.error).length || 0;
         const failCount = data.results?.filter((r: any) => r.error).length || 0;
-        if (successCount > 0) toast.success(`${successCount} image(s) uploaded!`);
+        if (successCount > 0) toast.success(`${successCount} photo(s) uploaded`);
         if (failCount > 0) toast.error(`${failCount} failed`);
         setFiles([]);
         setPreviews([]);
@@ -85,80 +84,49 @@ export const BatchUpload: FC<BatchUploadProps> = ({ coupleSlug, onUploaded }) =>
     setPreviews(previews.filter((_, i) => i !== index));
   };
 
+  const clear = () => {
+    setFiles([]);
+    setPreviews([]);
+  };
+
   return (
     <div className="space-y-4">
-      {/* Drop zone */}
-      <div
+      <button
+        type="button"
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
         onClick={() => inputRef.current?.click()}
-        className={`border-2 border-dashed rounded-md p-8 text-center cursor-pointer transition-colors ${
-          dragOver ? 'border-primary bg-primary/5' : 'border-primary/30 hover:border-primary/60'
+        className={`flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-fast ${
+          dragOver ? 'border-primary bg-primary-subtle' : 'border-border-strong bg-surface hover:border-primary'
         }`}
       >
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => handleFiles(e.target.files)}
-        />
-        <div className="text-4xl mb-2"><Camera size={40} strokeWidth={1.5} aria-hidden="true" /></div>
-        <p className="text-text-muted text-sm">
-          Drag & drop images here, or <span className="text-primary font-medium">browse</span>
-        </p>
-        <p className="text-text-muted text-xs mt-1">Up to 10 images, 5MB each (auto-compressed)</p>
-      </div>
+        <Camera size={32} strokeWidth={1.5} className="mb-2 text-primary" aria-hidden="true" />
+        <span className="font-semibold">Choose photos, or drop them here</span>
+        <span className="text-sm text-text-muted">Up to 10 at a time, 5 MB each. We shrink them before upload.</span>
+      </button>
+      <input ref={inputRef} type="file" multiple accept="image/*" className="hidden" aria-label="Photos" onChange={(e) => { handleFiles(e.target.files); e.target.value = ''; }} />
 
-      {/* Previews */}
-      <AnimatePresence>
-        {previews.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-          >
-            <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
-              {previews.map((src, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="relative group aspect-square rounded-md overflow-hidden bg-surface-alt"
-                >
-                  <img src={src} alt="" className="w-full h-full object-cover" />
-                  <button
-                    onClick={(e) => { e.stopPropagation(); removeFile(i); }}
-                    className="absolute top-1 right-1 w-6 h-6 bg-red-500/80 text-surface rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-xs"
-                  >
-                    ×
-                  </button>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Upload button */}
-            <div className="mt-4 flex items-center gap-3">
-              <button
-                onClick={handleUpload}
-                disabled={uploading}
-                className="btn-primary"
-              >
-                {uploading ? `Compressing ${progress.current}/${progress.total}...` : `Upload ${files.length} Image${files.length > 1 ? 's' : ''}`}
-              </button>
-              <button
-                onClick={() => { setFiles([]); setPreviews([]); }}
-                className="btn-outline text-sm"
-                disabled={uploading}
-              >
-                Clear
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {previews.length > 0 && (
+        <div className="panel animate-fade p-4">
+          <ul className="grid grid-cols-3 gap-3 md:grid-cols-5">
+            {previews.map((src, i) => (
+              <li key={src} className="relative aspect-square overflow-hidden rounded-md bg-surface-alt">
+                <img src={src} alt={files[i]?.name || ''} className="h-full w-full object-cover" />
+                <button type="button" disabled={uploading} onClick={() => removeFile(i)} aria-label={`Remove ${files[i]?.name || `photo ${i + 1}`}`} className="absolute right-1 top-1 flex h-touch w-touch items-center justify-center rounded-full border border-border bg-surface text-danger hover:bg-danger-subtle">
+                  <X size={20} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" onClick={handleUpload} disabled={uploading} className="btn-primary">
+              {uploading ? (progress.current < progress.total ? `Compressing ${progress.current}/${progress.total}...` : 'Uploading...') : `Upload ${files.length} photo${files.length > 1 ? 's' : ''}`}
+            </button>
+            <button type="button" onClick={clear} disabled={uploading} className="btn-outline">Clear</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

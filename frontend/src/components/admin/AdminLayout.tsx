@@ -1,24 +1,36 @@
-import { FC, useEffect, useState } from 'react';
-import { Navigate, useLocation, useParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { FC, ReactNode, useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import * as api from '../../api/services';
 import type { Couple } from '../../api/types';
-import { CalendarDays, Camera, ChartColumn, Gift, Heart, Mail, MessageSquare, Music, Settings, Users, Zap } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Camera, ExternalLink, Gift, Heart, LayoutList, LogOut, Mail, Menu, MessageSquare, Music, Settings, Users, X } from 'lucide-react';
+import { Wordmark } from '../brand/Mark';
 
-const sidebarItems = [
-  { id: '', label: 'Overview', icon: ChartColumn },
-  { id: 'guests', label: 'Guests', icon: Users },
-  { id: 'rsvps', label: 'RSVPs', icon: Mail },
-  { id: 'wishes', label: 'Wishes', icon: MessageSquare },
-  { id: 'gallery', label: 'Gallery', icon: Camera },
-  { id: 'music', label: 'Music', icon: Music },
-  { id: 'schedule', label: 'Schedule', icon: CalendarDays },
-  { id: 'love-story', label: 'Love Story', icon: Heart },
-  { id: 'gift', label: 'Gift', icon: Gift },
-  { id: 'settings', label: 'Settings', icon: Settings },
+const icon = { size: 20, strokeWidth: 1.5, className: 'shrink-0', 'aria-hidden': true } as const;
+
+const groups = [
+  {
+    label: 'Guests',
+    items: [
+      { id: '', label: 'Overview', icon: LayoutList },
+      { id: 'guests', label: 'Guests', icon: Users },
+      { id: 'rsvps', label: 'RSVPs', icon: Mail },
+      { id: 'wishes', label: 'Wishes', icon: MessageSquare },
+    ],
+  },
+  {
+    label: 'Invitation page',
+    items: [
+      { id: 'gallery', label: 'Gallery', icon: Camera },
+      { id: 'music', label: 'Music', icon: Music },
+      { id: 'schedule', label: 'Schedule', icon: CalendarDays },
+      { id: 'love-story', label: 'Love Story', icon: Heart },
+      { id: 'gift', label: 'Gift', icon: Gift },
+      { id: 'settings', label: 'Settings', icon: Settings },
+    ],
+  },
 ];
 
-export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AdminLayout: FC<{ children: ReactNode }> = ({ children }) => {
   const token = localStorage.getItem('access_token');
   const { coupleSlug } = useParams<{ coupleSlug: string }>();
   const location = useLocation();
@@ -32,6 +44,11 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
     }
   }, [coupleSlug]);
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   if (!token) return <Navigate to="/admin/login" replace />;
 
   const handleLogout = () => {
@@ -43,162 +60,93 @@ export const AdminLayout: FC<{ children: React.ReactNode }> = ({ children }) => 
     window.location.href = '/admin/login';
   };
 
-  const role = localStorage.getItem('admin_role');
-  const isSuper = role === 'super';
-
+  const isSuper = localStorage.getItem('admin_role') === 'super';
   const names = couple ? `${couple.groom_name} & ${couple.bride_name}` : 'Wedding';
+  const isActive = (id: string) => currentSection === id || (id === '' && currentSection === coupleSlug);
+  const row = 'flex min-h-touch w-full items-center gap-3 rounded-md px-3 text-sm transition-colors duration-fast';
 
-  const navItems = sidebarItems.map((item) => ({
-    ...item,
-    href: `/admin/${coupleSlug}/${item.id}`,
-    active: currentSection === item.id || (item.id === '' && currentSection === coupleSlug),
-  }));
+  const menu = (
+    <>
+      {isSuper && (
+        <Link to="/admin/dashboard" className={`${row} mb-4 font-semibold text-primary hover:bg-primary-subtle`}>
+          <ArrowLeft {...icon} />
+          All couples
+        </Link>
+      )}
+      {groups.map((group) => (
+        <div key={group.label} className="mb-6">
+          <p className="mb-1 px-3 text-sm text-text-muted">{group.label}</p>
+          <ul>
+            {group.items.map((item) => (
+              <li key={item.id}>
+                <Link
+                  to={`/admin/${coupleSlug}/${item.id}`}
+                  aria-current={isActive(item.id) ? 'page' : undefined}
+                  className={`${row} ${isActive(item.id) ? 'bg-primary font-semibold text-on-primary' : 'hover:bg-surface-alt'}`}
+                >
+                  <item.icon {...icon} />
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div className="border-t border-border pt-4">
+        <a href={`/${coupleSlug}`} target="_blank" rel="noopener" className={`${row} hover:bg-surface-alt`}>
+          <ExternalLink {...icon} />
+          View invitation
+        </a>
+        <button type="button" onClick={handleLogout} className={`${row} text-left hover:bg-surface-alt`}>
+          <LogOut {...icon} />
+          Log out
+        </button>
+      </div>
+    </>
+  );
 
   return (
-    <div className="min-h-screen bg-surface-alt flex flex-col md:flex-row">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-64 bg-dark text-surface/80 flex-col shrink-0 min-h-screen sticky top-0">
-        <div className="p-6 border-b border-cream/10">
-          <a href="/" className="font-display text-lg text-surface hover:text-primary transition-colors">
-            Wedding<span className="text-primary">Inv</span>
-          </a>
-          {isSuper && <span className="text-primary text-xs ml-1"><Zap size={20} strokeWidth={1.5} aria-hidden="true" /></span>}
-          <p className="text-surface/50 text-xs mt-1 truncate">{names}</p>
+    <div className="min-h-screen md:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-surface md:flex">
+        <div className="border-b border-border px-5 py-3">
+          <Wordmark />
+          <p className="truncate pb-1 text-sm text-text-muted" title={names}>{names}</p>
         </div>
-        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-          {isSuper && (
-            <a
-              href="/admin/dashboard"
-              className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-primary/70 hover:bg-primary/10 hover:text-primary transition-colors"
-            >
-              <span><Zap size={20} strokeWidth={1.5} aria-hidden="true" /></span>
-              <span>All Couples</span>
-            </a>
-          )}
-          {navItems.map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-colors ${
-                item.active
-                  ? 'bg-primary/20 text-primary'
-                  : 'hover:bg-surface-alt/5'
-              }`}
-            >
-              <span><item.icon size={20} strokeWidth={1.5} aria-hidden="true" /></span>
-              <span>{item.label}</span>
-            </a>
-          ))}
-        </nav>
-        <div className="p-4 border-t border-cream/10 space-y-1">
-          <a
-            href={`/${coupleSlug}`}
-            target="_blank"
-            className="flex items-center gap-3 px-4 py-2 text-sm text-text-subtle hover:text-surface/80"
-          >
-            View Site
-          </a>
-          <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-text-subtle hover:text-surface/80">
-            Logout
-          </button>
-        </div>
+        <nav aria-label="Admin" className="flex-1 overflow-y-auto p-3">{menu}</nav>
       </aside>
 
-      {/* Mobile Header */}
-      <div className="md:hidden sticky top-0 z-50 bg-dark text-surface">
-        <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <a href="/" className="font-display text-base text-surface">
-              Wedding<span className="text-primary">Inv</span>
-            </a>
-            {isSuper && <span className="text-primary text-xs"><Zap size={20} strokeWidth={1.5} aria-hidden="true" /></span>}
-          </div>
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="text-surface/80 p-1"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-            ) : (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
-            )}
+      <header className="sticky top-0 z-40 border-b border-border bg-surface md:hidden">
+        <div className="flex items-center justify-between gap-2 px-4 py-1.5">
+          <Wordmark />
+          <button type="button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-expanded={mobileMenuOpen} className="btn-quiet">
+            {mobileMenuOpen ? <X {...icon} /> : <Menu {...icon} />}
+            Menu
           </button>
         </div>
-
-        {/* Mobile dropdown menu */}
         {mobileMenuOpen && (
-          <div className="border-t border-cream/10 max-h-[60vh] overflow-y-auto">
-            <nav className="p-2 space-y-0.5">
-              {isSuper && (
-                <a
-                  href="/admin/dashboard"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-primary/70 hover:bg-primary/10"
-                >
-                  <span><Zap size={20} strokeWidth={1.5} aria-hidden="true" /></span><span>All Couples</span>
-                </a>
-              )}
-              {navItems.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm ${
-                    item.active ? 'bg-primary/20 text-primary' : 'text-surface/70 hover:bg-surface-alt/5'
-                  }`}
-                >
-                  <span><item.icon size={20} strokeWidth={1.5} aria-hidden="true" /></span><span>{item.label}</span>
-                </a>
-              ))}
-            </nav>
-            <div className="border-t border-cream/10 p-2 space-y-0.5">
-              <a
-                href={`/${coupleSlug}`}
-                target="_blank"
-                className="flex items-center gap-3 px-4 py-2 text-sm text-text-subtle"
-              >
-                View Site
-              </a>
-              <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-text-subtle">
-                Logout
-              </button>
-            </div>
-          </div>
+          <nav aria-label="Admin" className="max-h-[75vh] overflow-y-auto border-t border-border p-3">
+            <p className="mb-3 px-3 font-semibold">{names}</p>
+            {menu}
+          </nav>
         )}
-      </div>
+      </header>
 
-      {/* Main content */}
-      <main className="flex-1 overflow-auto pb-20 md:pb-0">
-        <div className="p-4 md:p-8 max-w-5xl mx-auto">
-          {children}
-        </div>
+      <main className="min-w-0 flex-1 pb-24 md:pb-0">
+        <div className="mx-auto max-w-4xl px-4 py-6 md:px-8 md:py-10">{children}</div>
       </main>
 
-      {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-dark border-t border-cream/10 z-50">
-        <div className="flex items-center justify-around px-1 py-1">
-          {navItems.slice(0, 5).map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              className={`flex flex-col items-center gap-0.5 py-2 px-2 rounded-lg min-w-0 ${
-                item.active ? 'text-primary' : 'text-surface/50'
-              }`}
-            >
-              <span className="text-lg leading-none"><item.icon size={20} strokeWidth={1.5} aria-hidden="true" /></span>
-              <span className="text-xs truncate max-w-12">{item.label}</span>
-            </a>
-          ))}
-          {/* More button for remaining items */}
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="flex flex-col items-center gap-0.5 py-2 px-2 rounded-lg text-surface/50"
+      <nav aria-label="Guests" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-surface md:hidden">
+        {groups[0].items.map((item) => (
+          <Link
+            key={item.id}
+            to={`/admin/${coupleSlug}/${item.id}`}
+            aria-current={isActive(item.id) ? 'page' : undefined}
+            className={`flex flex-col items-center gap-1 py-2.5 text-xs ${isActive(item.id) ? 'font-semibold text-primary' : 'text-text-muted'}`}
           >
-            <span className="text-lg leading-none">⋯</span>
-            <span className="text-xs">More</span>
-          </button>
-        </div>
+            <item.icon {...icon} />
+            {item.label}
+          </Link>
+        ))}
       </nav>
     </div>
   );

@@ -1,91 +1,147 @@
-import { FC, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { FC, FormEvent, useEffect, useId, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { Camera, Plus, Trash2 } from 'lucide-react';
 import * as api from '../../api/services';
-import type { Guest, Wish, GalleryPhoto, MusicTrack, ScheduleEvent, LoveStoryEvent, GiftInfo, Couple, AnalyticsStats, PaginatedResponse } from '../../api/types';
-import { BatchUpload } from './BatchUpload';
+import type { Guest, Wish, GalleryPhoto, MusicTrack, Couple, AnalyticsStats, RSVPStats } from '../../api/types';
+import { copyText } from '../../utils/clipboard';
+import { formatDate } from '../../utils/date';
 import { getAllTemplates } from '../../templates/registry';
-import type { TemplateDefinition } from '../../templates/types';
-import { SAMPLE_DATA } from '../../templates/sampleData';
-import { Camera, Check, CircleCheck, CircleX, Gem, Hourglass, Mail, MessageSquare, Moon, Users, Zap } from 'lucide-react'
+import { Dialog } from '../ui/Dialog';
+import { Loading } from '../ui/Loading';
+import { TemplatePicker, TemplatePreview } from '../ui/TemplatePicker';
+import { BatchUpload } from './BatchUpload';
+import { Empty, LoadError, PageHead, Status } from './parts';
 
-// Helper to get coupleSlug from URL
 const useCoupleSlug = () => useParams<{ coupleSlug: string }>().coupleSlug || '';
 
-// ═══════════════════════════════════════════
-// OVERVIEW
-// ═══════════════════════════════════════════
+/** Loads once per couple and keeps loading, failed and loaded apart. */
+function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
+  const [data, setData] = useState<T | null>(null);
+  const [failed, setFailed] = useState(false);
+  const reload = () => {
+    setFailed(false);
+    return load().then(setData).catch(() => setFailed(true));
+  };
+  useEffect(() => {
+    reload();
+  }, deps);
+  return { data, setData, failed, reload };
+}
+
+// ── Overview: who is coming and who still has to answer ──
 export const Overview: FC = () => {
   const coupleSlug = useCoupleSlug();
-  const [stats, setStats] = useState<AnalyticsStats | null>(null);
   const [couple, setCouple] = useState<Couple | null>(null);
+  const { data: stats, failed, reload } = useLoad<AnalyticsStats>(() => api.adminGetAnalytics(coupleSlug), [coupleSlug]);
 
   useEffect(() => {
-    api.adminGetAnalytics(coupleSlug).then(setStats).catch(() => {});
     api.getCouple(coupleSlug).then(setCouple).catch(() => {});
   }, [coupleSlug]);
 
-  const cards = [
-    { label: 'Total Guests', value: stats?.total_guests || 0, icon: Users },
-    { label: 'Attending', value: stats?.attending || 0, icon: CircleCheck },
-    { label: 'Not Attending', value: stats?.not_attending || 0, icon: CircleX },
-    { label: 'Pending', value: stats?.pending || 0, icon: Hourglass },
-    { label: 'Total RSVPs', value: stats?.total_rsvps || 0, icon: Mail },
-    { label: 'Total Wishes', value: stats?.total_wishes || 0, icon: MessageSquare },
-    { label: 'Gallery Photos', value: stats?.gallery_count || 0, icon: Camera },
-  ];
+  const parts = stats
+    ? [
+        { label: 'Attending', value: stats.attending, bar: 'bg-success' },
+        { label: 'Not attending', value: stats.not_attending, bar: 'bg-danger' },
+        { label: 'No reply yet', value: stats.pending, bar: 'bg-border-strong' },
+      ]
+    : [];
 
   return (
     <div>
-      <h1 className="font-display text-2xl md:text-3xl text-text mb-2">Dashboard Overview</h1>
-      {couple && <p className="text-text-muted mb-6 md:mb-8 text-sm md:text-base">{couple.groom_name} & {couple.bride_name}</p>}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
-        {cards.map((card) => (
-          <div key={card.label} className="bg-surface border border-border rounded-md p-3 md:p-4">
-            <div className="text-xl md:text-2xl mb-1 md:mb-2"><card.icon size={20} strokeWidth={1.5} aria-hidden="true" /></div>
-            <div className="text-2xl md:text-3xl font-display text-text">{card.value}</div>
-            <div className="text-text-muted text-xs md:text-sm">{card.label}</div>
-          </div>
-        ))}
-      </div>
-      {stats?.recent_opened && stats.recent_opened.length > 0 && (
-        <div className="bg-surface border border-border rounded-md p-6">
-          <h2 className="font-display text-xl text-text mb-4">Recent Invitation Opens</h2>
-          {stats.recent_opened.map((r: any, i: number) => (
-            <div key={i} className="flex justify-between py-2 border-b border-border last:border-0">
-              <span className="text-text/70">{r.name}</span>
-              <span className="text-text-muted text-sm">{r.opened_at ? new Date(r.opened_at).toLocaleString() : ''}</span>
-            </div>
-          ))}
+      <PageHead title="Overview" note={couple && `${couple.groom_name} & ${couple.bride_name}`} />
+      {failed && <LoadError what="the numbers" onRetry={reload} />}
+      {!stats && !failed && <Loading label="Loading the numbers" />}
+      {stats && (
+        <div className="space-y-10">
+          {stats.total_guests === 0 ? (
+            <Empty title="No guests yet" action={<Link to={`/admin/${coupleSlug}/guests`} className="btn-primary">Add guests</Link>}>
+              Every guest you add gets a personal link to send.
+            </Empty>
+          ) : (
+            <section className="panel p-5 sm:p-8">
+              <h2 className="text-lg">
+                <span className="mr-3 font-display text-headline tabular-nums text-primary">{stats.pending}</span>
+                of {stats.total_guests} guests still have to answer
+              </h2>
+              <div className="mt-6 flex h-4 gap-0.5 overflow-hidden rounded-sm" aria-hidden="true">
+                {parts.map((p) => p.value > 0 && <span key={p.label} className={p.bar} style={{ flexGrow: p.value }} />)}
+              </div>
+              <dl className="mt-5 grid grid-cols-3 gap-4">
+                {parts.map((p) => (
+                  <div key={p.label}>
+                    <dt className="flex items-start gap-2 text-sm text-text-muted">
+                      <span className={`mt-1 h-3 w-3 shrink-0 rounded-sm ${p.bar}`} aria-hidden="true" />
+                      {p.label}
+                    </dt>
+                    <dd className="mt-1 text-2xl font-semibold tabular-nums">{p.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          <ul className="divide-y divide-border border-y border-border">
+            {[
+              { to: 'rsvps', label: 'RSVPs received', value: stats.total_rsvps },
+              { to: 'wishes', label: 'Wishes written', value: stats.total_wishes },
+              { to: 'gallery', label: 'Photos in the gallery', value: stats.gallery_count },
+            ].map((r) => (
+              <li key={r.to}>
+                <Link to={`/admin/${coupleSlug}/${r.to}`} className="flex min-h-touch items-center justify-between gap-4 px-1 py-3 transition-colors duration-fast hover:bg-surface-alt">
+                  {r.label}
+                  <span className="text-lg font-semibold tabular-nums">{r.value}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {stats.recent_opened?.length > 0 && (
+            <section>
+              <h2 className="mb-3 font-display text-2xl font-semibold">Last opened invitations</h2>
+              <ul className="divide-y divide-border border-y border-border">
+                {stats.recent_opened.map((r, i) => (
+                  <li key={i} className="flex flex-wrap justify-between gap-x-4 px-1 py-3">
+                    <span>{r.name}</span>
+                    <span className="text-sm text-text-muted">{r.opened_at ? new Date(r.opened_at).toLocaleString() : ''}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       )}
     </div>
   );
 };
 
-// ═══════════════════════════════════════════
-// GUEST MANAGEMENT
-// ═══════════════════════════════════════════
+// ── Guests ──
 export const GuestManagement: FC = () => {
+  const id = useId();
   const coupleSlug = useCoupleSlug();
-  const [guests, setGuests] = useState<Guest[]>([]);
+  const [guests, setGuests] = useState<Guest[] | null>(null);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [failed, setFailed] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [newGuest, setNewGuest] = useState({ full_name: '', phone: '', notes: '' });
+  const pages = Math.ceil(total / 20);
 
   const loadGuests = async () => {
+    setFailed(false);
     try {
       const res = await api.adminGetGuests(coupleSlug, page, 20, search);
-      setGuests(res.data);
+      setGuests(res.data || []);
       setTotal(res.total);
-    } catch { toast.error('Failed to load guests'); }
+    } catch {
+      setFailed(true);
+    }
   };
 
   useEffect(() => { loadGuests(); }, [page, search, coupleSlug]);
 
-  const handleAdd = async (e: React.FormEvent) => {
+  const handleAdd = async (e: FormEvent) => {
     e.preventDefault();
     try {
       await api.adminCreateGuest(coupleSlug, newGuest);
@@ -96,164 +152,173 @@ export const GuestManagement: FC = () => {
     } catch { toast.error('Failed to add guest'); }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Delete this guest?')) return;
-    try { await api.adminDeleteGuest(coupleSlug, id); toast.success('Deleted'); loadGuests(); } catch { toast.error('Failed'); }
+  const handleDelete = async (guest: Guest) => {
+    if (!confirm(`Delete ${guest.full_name}? Their link will stop showing their name.`)) return;
+    try { await api.adminDeleteGuest(coupleSlug, guest.id); toast.success('Guest deleted'); loadGuests(); } catch { toast.error('Failed to delete guest'); }
   };
 
-  const getStatusBadge = (status: string) => {
-    const colors: Record<string, string> = { attending: 'bg-success-subtle text-text', not_attending: 'bg-danger-subtle text-danger', pending: 'bg-warning-subtle text-text' };
-    return <span className={`px-2 py-1 rounded-full text-xs ${colors[status] || colors.pending}`}>{status}</span>;
+  const copyLink = async (guest: Guest) => {
+    const ok = await copyText(`${window.location.origin}/${coupleSlug}/invite/${guest.slug}`);
+    if (ok) toast.success('Link copied');
+    else toast.error('Could not copy the link');
   };
+
+  const addButton = (
+    <button type="button" onClick={() => setShowAdd(true)} className="btn-primary">
+      <Plus size={20} strokeWidth={1.5} aria-hidden="true" />
+      Add guest
+    </button>
+  );
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 md:mb-6">
-        <h1 className="font-display text-2xl md:text-3xl text-text">Guest Management</h1>
-        <button onClick={() => setShowAdd(true)} className="btn-primary text-sm">+ Add Guest</button>
+      <PageHead title="Guests" note="Copy a guest's link and send it to them. It opens with their name on it." action={addButton} />
+
+      <div className="mb-5 max-w-sm">
+        <label htmlFor={`${id}-search`} className="label">Search by name</label>
+        <input id={`${id}-search`} type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="field" />
       </div>
 
-      <input type="text" placeholder="Search guests..." value={search} onChange={(e) => setSearch(e.target.value)}
-        className="w-full md:w-64 px-4 py-2 rounded-md border border-border-strong bg-surface-alt/50 mb-4 focus:outline-none focus:border-primary text-sm md:text-base" />
+      {failed && <LoadError what="the guest list" onRetry={loadGuests} />}
+      {!guests && !failed && <Loading label="Loading guests" />}
+      {guests?.length === 0 && (search ? <Empty title="No guest by that name">Try a shorter part of the name.</Empty> : <Empty title="No guests yet">Add the first name to get a personal link.</Empty>)}
+      {guests && guests.length > 0 && (
+        <ul className="panel divide-y divide-border">
+          {guests.map((g) => (
+            <li key={g.id} className="flex flex-col gap-x-4 gap-y-2 px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{g.full_name}</p>
+                <p className="text-sm text-text-muted">
+                  {g.phone && `${g.phone}, `}
+                  {g.invitation_opened ? 'link opened' : 'link not opened yet'}
+                </p>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="mr-auto sm:mr-2"><Status value={g.attendance_status} /></span>
+                <button type="button" onClick={() => copyLink(g)} aria-label={`Copy link for ${g.full_name}`} className="btn-quiet">Copy link</button>
+                <button type="button" onClick={() => handleDelete(g)} aria-label={`Delete ${g.full_name}`} className="btn-danger">
+                  <Trash2 size={20} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      <div className="bg-surface border border-border rounded-md overflow-x-auto">
-        <table className="w-full min-w-full sm:min-w-0">
-          <thead><tr className="border-b border-border">
-            <th className="text-left p-3 md:p-4 text-text-muted text-xs md:text-sm">Name</th>
-            <th className="text-left p-3 md:p-4 text-text-muted text-xs md:text-sm hidden md:table-cell">Phone</th>
-            <th className="text-left p-3 md:p-4 text-text-muted text-xs md:text-sm">Status</th>
-            <th className="text-left p-3 md:p-4 text-text-muted text-xs md:text-sm">Link</th>
-            <th className="text-left p-3 md:p-4 text-text-muted text-xs md:text-sm">Actions</th>
-          </tr></thead>
-          <tbody>
-            {guests.map((g) => (
-              <tr key={g.id} className="border-b border-primary/5 hover:bg-primary/5">
-                <td className="p-3 md:p-4 font-medium text-text text-sm md:text-base">{g.full_name}</td>
-                <td className="p-3 md:p-4 text-text-muted text-xs md:text-sm hidden md:table-cell">{g.phone}</td>
-                <td className="p-3 md:p-4">{getStatusBadge(g.attendance_status)}</td>
-                <td className="p-3 md:p-4">
-                  <button onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/${coupleSlug}/invite/${g.slug}`); toast.success('Copied!'); }}
-                    className="text-primary text-xs hover:underline">Copy Link</button>
-                </td>
-                <td className="p-3 md:p-4">
-                  <button onClick={() => handleDelete(g.id)} className="text-danger text-xs md:text-sm hover:underline">Delete</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="flex justify-center gap-2 mt-4">
-        {Array.from({ length: Math.ceil(total / 20) }, (_, i) => (
-          <button key={i} onClick={() => setPage(i + 1)}
-            className={`w-8 h-8 rounded-full text-sm ${page === i + 1 ? 'bg-primary text-surface' : 'bg-surface border border-border'}`}>{i + 1}</button>
-        ))}
-      </div>
+      {pages > 1 && (
+        <nav aria-label="Pages" className="mt-6 flex items-center justify-center gap-4">
+          <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)} className="btn-outline">Previous</button>
+          <span className="text-sm text-text-muted">Page {page} of {pages}</span>
+          <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)} className="btn-outline">Next</button>
+        </nav>
+      )}
 
       {showAdd && (
-        <div className="fixed inset-0 bg-dark/50 flex items-end sm:items-center justify-center z-50" onClick={() => setShowAdd(false)}>
-          <div className="bg-surface border border-border rounded-t-2xl sm:rounded-md p-6 max-w-md w-full mx-0 sm:mx-4" onClick={(e) => e.stopPropagation()}>
-            <h2 className="font-display text-xl text-text mb-4">Add Guest</h2>
-            <form onSubmit={handleAdd}>
-              <input type="text" placeholder="Full Name *" required value={newGuest.full_name}
-                onChange={(e) => setNewGuest({ ...newGuest, full_name: e.target.value })}
-                className="w-full px-4 py-3 rounded-md border border-border-strong mb-3 focus:outline-none focus:border-primary" />
-              <input type="text" placeholder="Phone" value={newGuest.phone}
-                onChange={(e) => setNewGuest({ ...newGuest, phone: e.target.value })}
-                className="w-full px-4 py-3 rounded-md border border-border-strong mb-3 focus:outline-none focus:border-primary" />
-              <textarea placeholder="Notes" value={newGuest.notes}
-                onChange={(e) => setNewGuest({ ...newGuest, notes: e.target.value })}
-                className="w-full px-4 py-3 rounded-md border border-border-strong mb-4 focus:outline-none focus:border-primary resize-none" rows={2} />
-              <div className="flex gap-3">
-                <button type="button" onClick={() => setShowAdd(false)} className="flex-1 py-3 rounded-md border border-border-strong text-text-muted">Cancel</button>
-                <button type="submit" className="btn-primary flex-1">Add</button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <Dialog label="Add guest" onClose={() => setShowAdd(false)}>
+          <form onSubmit={handleAdd} className="space-y-4">
+            <div>
+              <label htmlFor={`${id}-name`} className="label">Full Name *</label>
+              <input id={`${id}-name`} data-autofocus type="text" required value={newGuest.full_name} onChange={(e) => setNewGuest({ ...newGuest, full_name: e.target.value })} className="field" />
+              <p className="hint">Printed on the invitation exactly as you type it.</p>
+            </div>
+            <div>
+              <label htmlFor={`${id}-phone`} className="label">Phone</label>
+              <input id={`${id}-phone`} type="text" inputMode="tel" value={newGuest.phone} onChange={(e) => setNewGuest({ ...newGuest, phone: e.target.value })} className="field" />
+            </div>
+            <div>
+              <label htmlFor={`${id}-notes`} className="label">Notes</label>
+              <textarea id={`${id}-notes`} rows={2} value={newGuest.notes} onChange={(e) => setNewGuest({ ...newGuest, notes: e.target.value })} className="field resize-y" />
+            </div>
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <button type="button" onClick={() => setShowAdd(false)} className="btn-outline">Cancel</button>
+              <button type="submit" className="btn-primary">Add guest</button>
+            </div>
+          </form>
+        </Dialog>
       )}
     </div>
   );
 };
 
-// ═══════════════════════════════════════════
-// WISHES MANAGEMENT
-// ═══════════════════════════════════════════
+// ── Wishes ──
 export const WishesManagement: FC = () => {
   const coupleSlug = useCoupleSlug();
-  const [wishes, setWishes] = useState<Wish[]>([]);
-  useEffect(() => { api.adminGetWishes(coupleSlug).then(setWishes).catch(() => {}); }, [coupleSlug]);
+  const { data: wishes, setData, failed, reload } = useLoad<Wish[]>(() => api.adminGetWishes(coupleSlug).then((w) => w || []), [coupleSlug]);
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Delete this wish?')) return;
-    try { await api.adminDeleteWish(coupleSlug, id); setWishes(wishes.filter((w) => w.id !== id)); toast.success('Deleted'); } catch { toast.error('Failed'); }
+  const handleDelete = async (wish: Wish) => {
+    if (!confirm(`Delete the wish from ${wish.guest_name}?`)) return;
+    try { await api.adminDeleteWish(coupleSlug, wish.id); setData((wishes || []).filter((w) => w.id !== wish.id)); toast.success('Wish deleted'); } catch { toast.error('Failed to delete wish'); }
   };
 
   return (
     <div>
-      <h1 className="font-display text-2xl md:text-3xl text-text mb-6">Wishes Management</h1>
-      {wishes.map((w) => (
-        <div key={w.id} className="bg-surface border border-border rounded-md p-4 mb-3 flex justify-between items-start">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="font-medium text-text">{w.guest_name}</span>
-              {!w.is_approved && <span className="px-2 py-0.5 bg-warning-subtle text-text text-xs rounded-full">Pending</span>}
+      <PageHead title="Wishes" note="New wishes appear on the invitation right away. Delete one to take it down." />
+      {failed && <LoadError what="the wishes" onRetry={reload} />}
+      {!wishes && !failed && <Loading label="Loading wishes" />}
+      {wishes?.length === 0 && <Empty title="No wishes yet">Guests write them at the bottom of your invitation.</Empty>}
+      <ul className="divide-y divide-border">
+        {wishes?.map((w) => (
+          <li key={w.id} className="flex items-start justify-between gap-4 py-5">
+            <div className="min-w-0">
+              <p className="font-display text-2xl">{w.message}</p>
+              <p className="mt-2 text-sm text-text-muted">
+                <span className="font-semibold text-text">{w.guest_name}</span>, {new Date(w.created_at).toLocaleDateString()}
+                {!w.is_approved && <span className="ml-2 rounded-sm bg-warning-subtle px-2 py-0.5 text-warning">Pending</span>}
+              </p>
             </div>
-            <p className="text-text-muted text-sm">{w.message}</p>
-            <p className="text-text/30 text-xs mt-1">{new Date(w.created_at).toLocaleDateString()}</p>
-          </div>
-          <button onClick={() => handleDelete(w.id)} className="text-danger text-sm shrink-0">Delete</button>
-        </div>
-      ))}
+            <button type="button" onClick={() => handleDelete(w)} aria-label={`Delete the wish from ${w.guest_name}`} className="btn-danger">
+              <Trash2 size={20} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };
 
-// ═══════════════════════════════════════════
-// GALLERY MANAGEMENT
-// ═══════════════════════════════════════════
+// ── Gallery ──
 export const GalleryManagement: FC = () => {
   const coupleSlug = useCoupleSlug();
-  const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
+  const { data: photos, failed, reload } = useLoad<GalleryPhoto[]>(() => api.getGallery(coupleSlug).then((p) => p || []), [coupleSlug]);
 
-  const loadPhotos = async () => { try { setPhotos(await api.getGallery(coupleSlug).catch(() => [])); } catch {} };
-  useEffect(() => { loadPhotos(); }, [coupleSlug]);
-
-  const handleDelete = async (id: number) => {
-    try { await api.adminDeleteGalleryPhoto(coupleSlug, id); loadPhotos(); toast.success('Deleted'); } catch { toast.error('Failed'); }
+  const handleDelete = async (photo: GalleryPhoto) => {
+    if (!confirm('Delete this photo from the invitation?')) return;
+    try { await api.adminDeleteGalleryPhoto(coupleSlug, photo.id); reload(); toast.success('Photo deleted'); } catch { toast.error('Failed to delete photo'); }
   };
 
   return (
     <div>
-      <h1 className="font-display text-2xl md:text-3xl text-text mb-6">Gallery Management</h1>
-      
-      {/* Batch uploader */}
-      <div className="mb-6">
-        <BatchUpload coupleSlug={coupleSlug} onUploaded={loadPhotos} />
+      <PageHead title="Gallery" note="Photos on your invitation, in this order" />
+      <div className="mb-8">
+        <BatchUpload coupleSlug={coupleSlug} onUploaded={reload} />
       </div>
-
-      {/* Existing photos grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {photos.map((p) => (
-          <div key={p.id} className="relative rounded-md overflow-hidden group">
-            <div className="aspect-square bg-surface-alt flex items-center justify-center">
-              {p.url.startsWith('http') || p.url.startsWith('/') ? <img src={p.url} alt={p.caption} className="w-full h-full object-cover" /> : <span className="text-3xl"><Camera size={32} strokeWidth={1.5} aria-hidden="true" /></span>}
+      {failed && <LoadError what="the photos" onRetry={reload} />}
+      {!photos && !failed && <Loading label="Loading photos" />}
+      {photos?.length === 0 && <p className="text-text-muted">No photos yet. The gallery section stays off your page until you add one.</p>}
+      <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        {photos?.map((p, i) => (
+          <li key={p.id} className="overflow-hidden rounded-lg border border-border bg-surface">
+            <div className="flex aspect-square items-center justify-center bg-surface-alt text-text-muted">
+              {p.url.startsWith('http') || p.url.startsWith('/') ? <img src={p.url} alt={p.caption || `Photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover" /> : <Camera size={32} strokeWidth={1.5} aria-hidden="true" />}
             </div>
-            {p.caption && <p className="text-text-muted text-xs mt-1 text-center">{p.caption}</p>}
-            <button onClick={() => handleDelete(p.id)}
-              className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 text-surface rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-sm">×</button>
-          </div>
+            <div className="flex items-center justify-between gap-2 py-1 pl-3 pr-1">
+              <p className="min-w-0 text-sm text-text-muted">{p.caption || `Photo ${i + 1}`}</p>
+              <button type="button" onClick={() => handleDelete(p)} aria-label={`Delete photo ${i + 1}`} className="btn-danger">
+                <Trash2 size={20} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 };
 
-// ═══════════════════════════════════════════
-// MUSIC MANAGEMENT
-// ═══════════════════════════════════════════
+// ── Music ──
+const SOURCES: Record<string, string> = { spotify: 'Spotify', youtube: 'YouTube', soundcloud: 'SoundCloud', vimeo: 'Vimeo' };
+
 export const MusicManagement: FC = () => {
+  const id = useId();
   const coupleSlug = useCoupleSlug();
   const [tracks, setTracks] = useState<MusicTrack[]>([]);
   const [title, setTitle] = useState('');
@@ -261,149 +326,168 @@ export const MusicManagement: FC = () => {
   const [source, setSource] = useState('');
 
   const loadTracks = async () => {
-    try {
-      const active = await api.getMusic(coupleSlug).catch(() => null);
-      setTracks(active ? [active] : []);
-    } catch {}
+    const active = await api.getMusic(coupleSlug).catch(() => null);
+    setTracks(active ? [active] : []);
   };
   useEffect(() => { loadTracks(); }, [coupleSlug]);
 
-  const handleAdd = async (e: React.FormEvent) => {
+  const handleAdd = async (e: FormEvent) => {
     e.preventDefault();
     try {
       const newTrack = await api.adminAddMusicTrack(coupleSlug, { title, url, source: source || undefined });
       setTracks([...tracks, newTrack]);
       setTitle(''); setUrl(''); setSource('');
-      toast.success('Track added');
-    } catch { toast.error('Failed'); }
+      toast.success('Song added. Set it active to play it on your page.');
+    } catch { toast.error('Failed to add song'); }
   };
 
-  const handleActivate = async (id: number) => {
+  const handleActivate = async (trackId: number) => {
     try {
-      await api.adminActivateMusic(coupleSlug, id);
-      setTracks(tracks.map((t) => ({ ...t, is_active: t.id === id })));
-      toast.success('Activated');
-    } catch {}
+      await api.adminActivateMusic(coupleSlug, trackId);
+      setTracks(tracks.map((t) => ({ ...t, is_active: t.id === trackId })));
+      toast.success('This song now plays on your page');
+    } catch { toast.error('Failed to set the song active'); }
   };
 
-  const handleDelete = async (id: number) => {
-    try { await api.adminDeleteMusic(coupleSlug, id); setTracks(tracks.filter((t) => t.id !== id)); } catch {}
-  };
-
-  const getSourceLabel = (s: string) => {
-    switch (s) {
-      case 'spotify': return 'Spotify';
-      case 'youtube': return 'YouTube';
-      case 'soundcloud': return 'SoundCloud';
-      case 'vimeo': return 'Vimeo';
-      default: return 'Direct';
-    }
+  const handleDelete = async (track: MusicTrack) => {
+    if (!confirm(`Delete ${track.title || 'this song'}?`)) return;
+    try { await api.adminDeleteMusic(coupleSlug, track.id); setTracks(tracks.filter((t) => t.id !== track.id)); toast.success('Song deleted'); } catch { toast.error('Failed to delete song'); }
   };
 
   return (
     <div>
-      <h1 className="font-display text-2xl md:text-3xl text-text mb-6">Music Management</h1>
-      <form onSubmit={handleAdd} className="bg-surface border border-border rounded-md p-4 mb-6 flex gap-3 flex-wrap">
-        <input type="text" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)}
-          className="flex-1 min-w-0 px-4 py-2 rounded-md border border-border-strong focus:outline-none focus:border-primary" />
-        <input type="url" placeholder="Spotify/YouTube/MP3 URL *" required value={url} onChange={(e) => setUrl(e.target.value)}
-          className="flex-1 min-w-0 px-4 py-2 rounded-md border border-border-strong focus:outline-none focus:border-primary" />
-        <select value={source} onChange={(e) => setSource(e.target.value)}
-          className="px-4 py-2 rounded-md border border-border-strong focus:outline-none focus:border-primary bg-surface-alt/50">
-          <option value="">Auto-detect</option>
-          <option value="spotify">Spotify</option>
-          <option value="youtube">YouTube</option>
-          <option value="soundcloud">SoundCloud</option>
-          <option value="direct">Direct MP3</option>
-        </select>
-        <button type="submit" className="btn-primary text-sm !py-2">Add Track</button>
-      </form>
-      {tracks.map((t) => (
-        <div key={t.id} className="bg-surface border border-border rounded-md p-4 mb-3 flex justify-between items-center">
-          <div>
-            <span className="text-text font-medium">{t.title || 'Untitled'}</span>
-            <span className="ml-2 text-text-muted text-xs">{getSourceLabel(t.source)}</span>
-            {t.is_active && <span className="ml-2 px-2 py-0.5 bg-success-subtle text-text text-xs rounded-full">Active</span>}
-          </div>
-          <div className="flex gap-2">
-            {!t.is_active && <button onClick={() => handleActivate(t.id)} className="text-primary text-sm">Set Active</button>}
-            <button onClick={() => handleDelete(t.id)} className="text-danger text-sm">Delete</button>
-          </div>
+      <PageHead title="Music" note="One song plays on your invitation, after the guest presses play" />
+      {tracks.length > 0 ? (
+        <ul className="panel mb-10 divide-y divide-border">
+          {tracks.map((t) => (
+            <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{t.title || 'Untitled'}</p>
+                <p className="text-sm text-text-muted">{SOURCES[t.source] || 'Direct'}</p>
+              </div>
+              {t.is_active ? (
+                <span className="rounded-sm bg-success-subtle px-2 py-0.5 text-sm text-success">Active</span>
+              ) : (
+                <button type="button" onClick={() => handleActivate(t.id)} className="btn-quiet">Set active</button>
+              )}
+              <button type="button" onClick={() => handleDelete(t)} aria-label={`Delete ${t.title || 'song'}`} className="btn-danger">
+                <Trash2 size={20} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mb-10 text-text-muted">No active song. Your invitation is silent until you add one and set it active.</p>
+      )}
+      <form onSubmit={handleAdd} className="panel grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+        <h2 className="font-display text-2xl font-semibold sm:col-span-2">Add a song</h2>
+        <div className="sm:col-span-2">
+          <label htmlFor={`${id}-url`} className="label">Link *</label>
+          <input id={`${id}-url`} type="url" required value={url} onChange={(e) => setUrl(e.target.value)} aria-describedby={`${id}-hint`} className="field" />
+          <p id={`${id}-hint`} className="hint">Spotify track, YouTube, SoundCloud or a direct MP3 link</p>
         </div>
-      ))}
+        <div>
+          <label htmlFor={`${id}-title`} className="label">Title</label>
+          <input id={`${id}-title`} type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="field" />
+        </div>
+        <div>
+          <label htmlFor={`${id}-source`} className="label">Source</label>
+          <select id={`${id}-source`} value={source} onChange={(e) => setSource(e.target.value)} className="field">
+            <option value="">Auto-detect</option>
+            <option value="spotify">Spotify</option>
+            <option value="youtube">YouTube</option>
+            <option value="soundcloud">SoundCloud</option>
+            <option value="direct">Direct MP3</option>
+          </select>
+        </div>
+        <button type="submit" className="btn-primary sm:col-span-2 sm:justify-self-start">Add song</button>
+      </form>
     </div>
   );
 };
 
-// ═══════════════════════════════════════════
-// SIMPLE CRUD HELPER
-// ═══════════════════════════════════════════
-export function SimpleCrud({ title, fields, loadFn, createFn, deleteFn }: {
+// ── Lists with add and delete: schedule, love story, gift ──
+interface CrudField { key: string; label: string; type?: string; hint?: string }
+
+export function SimpleCrud({ title, note, noun, empty, fields, loadFn, createFn, deleteFn }: {
   title: string;
-  fields: { key: string; label: string; type?: string }[];
+  note: string;
+  noun: string;
+  empty: string;
+  /** The first field leads the row, the second is its title. */
+  fields: CrudField[];
   loadFn: () => Promise<any[]>;
   createFn: (data: any) => Promise<any>;
   deleteFn: (id: number) => Promise<any>;
 }) {
-  const [items, setItems] = useState<any[]>([]);
+  const id = useId();
+  const { data: items, failed, reload } = useLoad<any[]>(() => loadFn().then((r) => r || []), []);
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState<Record<string, string>>({});
+  const Noun = noun[0].toUpperCase() + noun.slice(1);
 
-  const load = async () => { try { setItems(await loadFn()); } catch {} };
-  useEffect(() => { load(); }, []);
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    try { await createFn(form); setForm({}); setShowAdd(false); load(); toast.success('Added'); } catch { toast.error('Failed'); }
+    try { await createFn(form); setForm({}); setShowAdd(false); reload(); toast.success(`${Noun} added`); } catch { toast.error(`Failed to add ${noun}`); }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Delete?')) return;
-    try { await deleteFn(id); load(); toast.success('Deleted'); } catch { toast.error('Failed'); }
+  const handleDelete = async (item: any) => {
+    if (!confirm(`Delete ${item[fields[1].key] || `this ${noun}`}?`)) return;
+    try { await deleteFn(item.id); reload(); toast.success(`${Noun} deleted`); } catch { toast.error(`Failed to delete ${noun}`); }
   };
+
+  const [lead, main, ...rest] = fields;
+  const show = (item: any, f: CrudField) => (f.type === 'time' ? item[f.key]?.substring(0, 5) : item[f.key]);
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="font-display text-3xl text-text">{title}</h1>
-        <button onClick={() => setShowAdd(true)} className="btn-primary text-sm">+ Add</button>
-      </div>
-      {items.map((item, i) => (
-        <div key={item.id || i} className="bg-surface border border-border rounded-md p-4 mb-3 flex justify-between items-center">
-          <div>{fields.map((f) => <span key={f.key} className="text-text/70 mr-4">{item[f.key]}</span>)}</div>
-          <button onClick={() => handleDelete(item.id)} className="text-danger text-sm">Delete</button>
-        </div>
-      ))}
-      {showAdd && (
-        <div className="fixed inset-0 bg-dark/50 flex items-end sm:items-center justify-center z-50" onClick={() => setShowAdd(false)}>
-          <div className="bg-surface border border-border rounded-t-2xl sm:rounded-md p-6 max-w-md w-full mx-0 sm:mx-4" onClick={(e) => e.stopPropagation()}>
-            <h2 className="font-display text-xl text-text mb-4">Add {title}</h2>
-            <form onSubmit={handleSubmit}>
-              {fields.map((f) => (
-                <input key={f.key} type={f.type || 'text'} placeholder={f.label} required
-                  value={form[f.key] || ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                  className="w-full px-4 py-3 rounded-md border border-border-strong mb-3 focus:outline-none focus:border-primary" />
-              ))}
-              <div className="flex gap-3">
-                <button type="button" onClick={() => setShowAdd(false)} className="flex-1 py-3 rounded-md border border-border-strong">Cancel</button>
-                <button type="submit" className="btn-primary flex-1">Add</button>
+      <PageHead title={title} note={note} action={<button type="button" onClick={() => setShowAdd(true)} className="btn-primary"><Plus size={20} strokeWidth={1.5} aria-hidden="true" />Add {noun}</button>} />
+      {failed && <LoadError what="this list" onRetry={reload} />}
+      {!items && !failed && <Loading label="Loading" />}
+      {items?.length === 0 && <Empty title={`No ${noun} yet`}>{empty}</Empty>}
+      {items && items.length > 0 && (
+        <ul className="panel divide-y divide-border">
+          {items.map((item, i) => (
+            <li key={item.id || i} className="flex items-start gap-4 px-4 py-4 sm:px-5">
+              <div className="min-w-0 flex-1 sm:flex sm:gap-6">
+                <p className="shrink-0 font-display text-2xl tabular-nums text-primary sm:w-32">{show(item, lead)}</p>
+                <div className="min-w-0">
+                  <p className="font-semibold">{show(item, main)}</p>
+                  {rest.map((f) => item[f.key] && <p key={f.key} className="text-sm text-text-muted">{show(item, f)}</p>)}
+                </div>
               </div>
-            </form>
-          </div>
-        </div>
+              <button type="button" onClick={() => handleDelete(item)} aria-label={`Delete ${item[main.key] || noun}`} className="btn-danger">
+                <Trash2 size={20} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {showAdd && (
+        <Dialog label={`Add ${noun}`} onClose={() => setShowAdd(false)}>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {fields.map((f, i) => (
+              <div key={f.key}>
+                <label htmlFor={`${id}-${f.key}`} className="label">{f.label} *</label>
+                <input id={`${id}-${f.key}`} data-autofocus={i === 0 ? '' : undefined} type={f.type || 'text'} required value={form[f.key] || ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} className="field" />
+              </div>
+            ))}
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <button type="button" onClick={() => setShowAdd(false)} className="btn-outline">Cancel</button>
+              <button type="submit" className="btn-primary">Add {noun}</button>
+            </div>
+          </form>
+        </Dialog>
       )}
     </div>
   );
 }
 
-// ═══════════════════════════════════════════
-// SCHEDULE, LOVE STORY, GIFT PAGES
-// ═══════════════════════════════════════════
 export const SchedulePage: FC = () => {
   const coupleSlug = useCoupleSlug();
   return (
-    <SimpleCrud title="Schedule Events"
-      fields={[{ key: 'event_time', label: 'Time (HH:MM)', type: 'time' }, { key: 'title', label: 'Title' }, { key: 'description', label: 'Description' }]}
+    <SimpleCrud title="Schedule" note="The order of the day. Shown on Classic Elegance." noun="event" empty="Add the ceremony, the reception and anything guests should be on time for."
+      fields={[{ key: 'event_time', label: 'Time', type: 'time' }, { key: 'title', label: 'Title' }, { key: 'description', label: 'Description' }]}
       loadFn={() => api.getSchedule(coupleSlug)}
       createFn={(data) => api.adminCreateScheduleEvent(coupleSlug, data)}
       deleteFn={(id) => api.adminDeleteScheduleEvent(coupleSlug, id)} />
@@ -413,7 +497,7 @@ export const SchedulePage: FC = () => {
 export const LoveStoryPage: FC = () => {
   const coupleSlug = useCoupleSlug();
   return (
-    <SimpleCrud title="Love Story Events"
+    <SimpleCrud title="Love Story" note="Your story by year. Shown on Classic Elegance." noun="chapter" empty="Start with the year you met."
       fields={[{ key: 'year', label: 'Year' }, { key: 'title', label: 'Title' }, { key: 'description', label: 'Description' }, { key: 'icon', label: 'Icon (emoji)' }]}
       loadFn={() => api.getLoveStory(coupleSlug)}
       createFn={(data) => api.adminCreateLoveStoryEvent(coupleSlug, data)}
@@ -424,7 +508,7 @@ export const LoveStoryPage: FC = () => {
 export const GiftPage: FC = () => {
   const coupleSlug = useCoupleSlug();
   return (
-    <SimpleCrud title="Gift Information"
+    <SimpleCrud title="Gift" note="Bank accounts guests can copy. Shown on Classic Elegance and Gen-Z Minimal." noun="account" empty="Without an account the gift section stays off your page."
       fields={[{ key: 'bank_name', label: 'Bank Name' }, { key: 'account_number', label: 'Account Number' }, { key: 'account_name', label: 'Account Name' }]}
       loadFn={() => api.getGift(coupleSlug)}
       createFn={(data) => api.adminCreateGiftInfo(coupleSlug, data)}
@@ -432,133 +516,168 @@ export const GiftPage: FC = () => {
   );
 };
 
-// ═══════════════════════════════════════════
-// RSVP DASHBOARD
-// ═══════════════════════════════════════════
+// ── RSVPs ──
 export const RSVPPage: FC = () => {
   const coupleSlug = useCoupleSlug();
-  const [data, setData] = useState<any>(null);
-  useEffect(() => { api.adminGetRSVPs(coupleSlug).then(setData).catch(() => {}); }, [coupleSlug]);
-  if (!data) return <div>Loading...</div>;
+  const { data, failed, reload } = useLoad<RSVPStats>(() => api.adminGetRSVPs(coupleSlug), [coupleSlug]);
+  const replies = data?.data || [];
+  const people = replies.filter((r) => r.status === 'attending').reduce((n, r) => n + r.attendee_count, 0);
+
   return (
     <div>
-      <h1 className="font-display text-2xl md:text-3xl text-text mb-6">RSVP Dashboard</h1>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
-        <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-text">{data.total}</div><div className="text-text-muted text-sm">Total</div></div>
-        <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-success">{data.attending}</div><div className="text-text-muted text-sm">Attending</div></div>
-        <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-danger">{data.not_attending}</div><div className="text-text-muted text-sm">Not Attending</div></div>
-        <div className="bg-surface border border-border rounded-md p-4 text-center"><div className="text-3xl font-display text-warning">{data.pending}</div><div className="text-text-muted text-sm">Pending</div></div>
-      </div>
-      {data.data?.map((r: any) => (
-        <div key={r.id} className="bg-surface border border-border rounded-md p-4 mb-3">
-          <div className="flex justify-between">
-            <span className="font-medium text-text">{r.name}</span>
-            <span className={`px-2 py-1 rounded-full text-xs ${r.status === 'attending' ? 'bg-success-subtle text-text' : 'bg-danger-subtle text-danger'}`}>{r.status}</span>
+      <PageHead title="RSVPs" note="Replies sent from your invitation page" />
+      {failed && <LoadError what="the replies" onRetry={reload} />}
+      {!data && !failed && <Loading label="Loading replies" />}
+      {data && replies.length === 0 && <Empty title="No replies yet">They appear here as soon as a guest answers on your page.</Empty>}
+      {data && replies.length > 0 && (
+        <>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 border-b border-border pb-8">
+            <p className="text-lg">
+              <span className="mr-3 font-display text-headline tabular-nums text-primary">{people}</span>
+              {people === 1 ? 'person is coming' : 'people are coming'}
+            </p>
+            <dl className="flex flex-wrap gap-x-8 gap-y-3">
+              {[['Total', data.total], ['Attending', data.attending], ['Not attending', data.not_attending], ['No reply yet', data.pending]].map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-sm text-text-muted">{k}</dt>
+                  <dd className="text-xl font-semibold tabular-nums">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <p className="text-text-muted text-sm mt-1">{r.attendee_count} guest(s) — {r.message}</p>
-        </div>
-      ))}
+          <ul className="panel divide-y divide-border">
+            {replies.map((r) => (
+              <li key={r.id} className="px-4 py-4 sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold">{r.name}</p>
+                  <Status value={r.status} />
+                </div>
+                <p className="mt-1 text-sm text-text-muted">
+                  {r.status === 'attending' && `${r.attendee_count} ${r.attendee_count === 1 ? 'person' : 'people'}, `}
+                  {formatDate(r.created_at, { day: 'numeric', month: 'long' })}
+                </p>
+                {r.message && <p className="mt-2">{r.message}</p>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 };
 
-// ═══════════════════════════════════════════
-// SETTINGS PAGE
-// ═══════════════════════════════════════════
+// ── Settings ──
+type SettingField = { key: keyof Couple; label: string; type?: string; hint?: string; options?: [string, string][] };
+
+const SETTINGS: { title: string; fields: SettingField[] }[] = [
+  {
+    title: 'The couple',
+    fields: [
+      { key: 'groom_name', label: 'Groom Name' },
+      { key: 'bride_name', label: 'Bride Name' },
+      { key: 'quote', label: 'Quote', hint: 'Shown under the date on Classic Elegance' },
+    ],
+  },
+  {
+    title: 'The day',
+    fields: [
+      { key: 'wedding_date', label: 'Wedding Date', type: 'date' },
+      { key: 'wedding_time', label: 'Wedding Time', type: 'time' },
+      { key: 'venue_name', label: 'Venue Name' },
+      { key: 'venue_address', label: 'Venue Address' },
+      { key: 'dress_code', label: 'Dress Code' },
+      { key: 'maps_url', label: 'Maps URL', hint: 'Opened by the Google Maps button' },
+      { key: 'maps_embed_url', label: 'Maps Embed URL', hint: 'From Share, then Embed a map. Shows the map on the page.' },
+    ],
+  },
+  {
+    title: 'Video and music',
+    fields: [
+      { key: 'video_url', label: 'Video URL' },
+      { key: 'video_type', label: 'Video Type', options: [['', 'Link only'], ['youtube', 'YouTube'], ['vimeo', 'Vimeo']] },
+      { key: 'music_url', label: 'Music URL', hint: 'Not played on the invitation. Add your song on the Music page.' },
+    ],
+  },
+];
+
 export const SettingsPage: FC = () => {
+  const id = useId();
   const coupleSlug = useCoupleSlug();
   const [settings, setSettings] = useState<Partial<Couple>>({});
   const [currentTemplate, setCurrentTemplate] = useState(1);
-  const templates = getAllTemplates();
-  const CurrentTemplateComponent = templates.find(t => t.id === currentTemplate)?.component || templates[0].component;
-  
-  useEffect(() => { 
-    api.getCouple(coupleSlug).then(c => { 
-      setSettings(c); 
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    api.getCouple(coupleSlug).then((c) => {
+      setSettings(c);
       setCurrentTemplate(c.template_id || 1);
-    }).catch(() => {}); 
+    }).catch(() => toast.error('Failed to load settings'));
   }, [coupleSlug]);
 
-  const handleSave = async () => {
-    try { 
-      await api.adminUpdateCouple(coupleSlug, { ...settings, template_id: currentTemplate }); 
-      toast.success('Settings saved'); 
-    } catch { 
-      toast.error('Failed to save'); 
+  const handleSave = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      // The backend stores an empty date or time as null; an empty string fails.
+      const cleared = Object.fromEntries((['wedding_date', 'wedding_time'] as const).filter((k) => settings[k] === '').map((k) => [k, null]));
+      await api.adminUpdateCouple(coupleSlug, { ...settings, ...cleared, template_id: currentTemplate });
+      toast.success('Settings saved');
+    } catch {
+      toast.error('Failed to save');
     }
+    setSaving(false);
   };
 
-  const handleTemplateChange = async (id: number) => {
-    setCurrentTemplate(id);
-    toast.success(`Template: ${templates.find(t => t.id === id)?.name} — click Save to apply`);
+  const handleTemplateChange = (templateId: number) => {
+    setCurrentTemplate(templateId);
+    toast.success(`${getAllTemplates().find((t) => t.id === templateId)?.name} selected. Save to apply it.`);
   };
-
-  const fields = [
-    { key: 'groom_name', label: 'Groom Name' },
-    { key: 'bride_name', label: 'Bride Name' },
-    { key: 'quote', label: 'Quote' },
-    { key: 'wedding_date', label: 'Wedding Date', type: 'date' },
-    { key: 'wedding_time', label: 'Wedding Time', type: 'time' },
-    { key: 'venue_name', label: 'Venue Name' },
-    { key: 'venue_address', label: 'Venue Address' },
-    { key: 'maps_url', label: 'Maps URL' },
-    { key: 'maps_embed_url', label: 'Maps Embed URL' },
-    { key: 'dress_code', label: 'Dress Code' },
-    { key: 'video_url', label: 'Video URL' },
-    { key: 'video_type', label: 'Video Type (youtube/vimeo)' },
-    { key: 'music_url', label: 'Music URL' },
-  ];
 
   return (
     <div>
-      <h1 className="font-display text-2xl md:text-3xl text-text mb-6">Wedding Settings</h1>
-      
-      {/* Template changer */}
-      <div className="bg-surface border border-border rounded-md p-4 md:p-6 max-w-2xl mb-6">
-        <h2 className="font-display text-xl text-text mb-4">Template</h2>
-        <div className="grid grid-cols-3 gap-3 mb-4">
-          {templates.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => handleTemplateChange(t.id)}
-              className={`relative rounded-md border-2 p-3 text-left transition-colors ${
-                currentTemplate === t.id
-                  ? 'border-primary bg-primary/5'
-                  : 'border-border hover:border-primary/30'
-              }`}
-            >
-              <div className="aspect-[4/3] rounded-lg bg-surface-alt mb-2 flex items-center justify-center text-2xl">
-                {t.id === 1 ? <Gem size={24} strokeWidth={1.5} aria-hidden="true" /> : t.id === 2 ? <Zap size={24} strokeWidth={1.5} aria-hidden="true" /> : <Moon size={24} strokeWidth={1.5} aria-hidden="true" />}
-              </div>
-              <p className="text-text text-sm font-medium">{t.name}</p>
-              <p className="text-text-muted text-xs">{t.description}</p>
-              {currentTemplate === t.id && (
-                <div className="absolute top-2 right-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center text-surface text-xs">✓</div>
-              )}
-            </button>
-          ))}
-        </div>
-        
-        {/* Live Preview */}
-        <div className="rounded-md border border-border-strong overflow-hidden bg-surface" style={{ height: '320px' }}>
-          <div className="transform scale-[0.35] origin-top-left" style={{ width: '285%', height: '285%' }}>
-            <CurrentTemplateComponent data={SAMPLE_DATA} />
+      <PageHead title="Settings" note="What your guests see on the invitation" />
+      <form onSubmit={handleSave} className="space-y-10">
+        <section className="space-y-5">
+          <TemplatePicker name="settings-template" value={currentTemplate} onChange={handleTemplateChange} />
+          <div>
+            <p className="label">Preview</p>
+            <TemplatePreview id={currentTemplate} couple={settings} />
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Regular settings */}
-      <div className="bg-surface border border-border rounded-md p-4 md:p-6 max-w-2xl">
-        {fields.map((f) => (
-          <div key={f.key} className="mb-4">
-            <label className="block text-text/70 text-sm mb-1">{f.label}</label>
-            <input type={f.type || 'text'} value={(settings as any)[f.key] || ''}
-              onChange={(e) => setSettings({ ...settings, [f.key]: e.target.value })}
-              className="w-full px-4 py-3 rounded-md border border-border-strong focus:outline-none focus:border-primary" />
-          </div>
+        {SETTINGS.map((group) => (
+          <fieldset key={group.title} className="border-t border-border pt-6">
+            <legend className="float-left mb-4 w-full font-display text-2xl font-semibold">{group.title}</legend>
+            <div className="clear-both grid gap-5 sm:grid-cols-2">
+              {group.fields.map((f) => {
+                const value = String(settings[f.key] ?? '');
+                const props = {
+                  id: `${id}-${f.key}`,
+                  value,
+                  className: 'field',
+                  'aria-describedby': f.hint ? `${id}-${f.key}-hint` : undefined,
+                  onChange: (e: { target: { value: string } }) => setSettings({ ...settings, [f.key]: e.target.value }),
+                };
+                return (
+                  <div key={f.key}>
+                    <label htmlFor={props.id} className="label">{f.label}</label>
+                    {f.options ? (
+                      <select {...props}>
+                        {f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        {!f.options.some(([v]) => v === value) && <option value={value}>{value}</option>}
+                      </select>
+                    ) : (
+                      <input type={f.type || 'text'} {...props} />
+                    )}
+                    {f.hint && <p id={`${id}-${f.key}-hint`} className="hint">{f.hint}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          </fieldset>
         ))}
-        <button onClick={handleSave} className="btn-primary w-full mt-4">Save Settings</button>
-      </div>
+        <button type="submit" disabled={saving} className="btn-primary w-full sm:w-auto">{saving ? 'Saving...' : 'Save settings'}</button>
+      </form>
     </div>
   );
 };
