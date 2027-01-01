@@ -1,0 +1,9 @@
+/* Archivo, variable weight and width, latin. SIL OFL 1.1: fonts/Archivo-OFL.txt */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url(fonts/Archivo-100-900-wdth-normal-latin.woff2) format('woff2');
+}

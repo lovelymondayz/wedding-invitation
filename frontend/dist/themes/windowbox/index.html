@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Wedding invitation</title>
+<link rel="stylesheet" href="fonts.css" />
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+:root {
+  --wall: #dce9f5;
+  --wall-deep: #c3d6e8;
+  --inner: #f3f8fc;
+  --white: #ffffff;
+  --yellow: #ffc72c;
+  --yellow-edge: #d99a00;
+  --red: #c4162e;
+  --red-deep: #9e0f23;
+  --ink: #1a1412;
+  --muted: #4d4643;
+  --on-dark-muted: #ffe3e0;
+
+  --radius-sm: .375rem;
+  --radius-full: 999px;
+  --fast: 120ms;
+  --slow: 320ms;
+  --bar: 64px;
+  --f-bg: var(--white); --f-ink: var(--ink); --f-line: var(--ink); --f-accent: var(--red); --f-error: var(--red-deep); --f-done: #1b5e34;
+
+  /* Width is the voice of this typeface: lines are set wide or narrow to fill a panel. */
+  --narrow: 62%;
+  --wide: 118%;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar); background: var(--wall); }
+body {
+  background: var(--wall);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 'Archivo', system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+svg { display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+ol { list-style: none; }
+section:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+::selection { background: var(--ink); color: var(--yellow); }
+
+.wrap { width: 100%; max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+.sec { padding: clamp(4rem, 9vw, 7rem) 0; }
+.h2 {
+  font-weight: 900;
+  font-stretch: var(--narrow);
+  font-size: clamp(3.25rem, 16vw, 7rem);
+  line-height: .88;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.cap { font-weight: 600; font-stretch: var(--wide); font-size: .8125rem; line-height: 1.35; letter-spacing: .02em; }
+.lead { font-size: clamp(1.125rem, 2vw, 1.375rem); line-height: 1.5; }
+
+/* Top bar */
+.bar {
+  position: sticky; top: 0; z-index: 30;
+  height: var(--bar);
+  background: var(--white);
+  border-bottom: 2px solid var(--ink);
+}
+.bar .wrap { height: 100%; display: flex; align-items: center; }
+/* The app puts its music player at the right end of the bar. */
+.has-music .bar .wrap { padding-right: 8rem; }
+.bar__tag { font-weight: 800; font-stretch: 75%; font-size: 1.0625rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: .75rem 1.5rem;
+  border-radius: var(--radius-full);
+  background: var(--red); color: var(--white);
+  font-weight: 800; font-stretch: 100%; font-size: 1rem; line-height: 1.2; text-align: center;
+  transition: background-color var(--fast) ease-out, color var(--fast) ease-out;
+}
+.btn:hover { background: var(--red-deep); }
+.btn:active { background: var(--ink); }
+.btn--yellow { background: var(--yellow); color: var(--ink); }
+.btn--yellow:hover { background: var(--white); }
+.btn--yellow:active { background: var(--ink); color: var(--yellow); }
+
+/* The window box. --card is the board it is printed on, --edge the cut side of that board. */
+.box { --card: var(--yellow); --edge: var(--yellow-edge); --print: var(--ink); position: relative; color: var(--print); container-type: inline-size; }
+.box--red { --card: var(--red); --edge: var(--red-deep); --print: var(--white); }
+.box--black { --card: var(--ink); --edge: #000; --print: var(--white); }
+.roof { width: 100%; height: clamp(26px, 9cqi, 64px); fill: var(--card); margin-bottom: -1px; }
+.box__body { background: var(--card); padding: 0 1rem 1rem; }
+.window {
+  position: relative; overflow: hidden;
+  background: var(--inner);
+  border: 4px solid var(--edge); border-top-width: 10px;
+  border-radius: var(--radius-sm);
+}
+
+/* A slot holds the figures. --u is one figure unit in pixels and matches the 3D camera,
+   so the drawn figures and the 3D figures stand in the same place. */
+.slot { position: absolute; inset: 0; container-type: size; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.slot.is-held { cursor: grabbing; }
+.slot .scene { position: absolute; inset: 0; --u: min(100cqh / 3, 100cqw / var(--w)); }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: calc(.42 * var(--u)); background: var(--wall-deep); }
+/* Not on body: a clip there moves to the viewport, and phones then zoom out to fit the figures. */
+main { overflow-x: clip; }
+
+.fig {
+  position: absolute; left: 50%; bottom: 0;
+  width: calc(2.6 * var(--u)); height: calc(3 * var(--u));
+  transform: translateX(calc(-50% + var(--x, 0) * var(--u)));
+}
+.slot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.is-3d .slot canvas { display: block; }
+.is-3d .slot .fig { visibility: hidden; }
+.static-figs .slot { cursor: default; }
+
+.film { position: absolute; inset: 0; pointer-events: none; opacity: .5; transition: opacity var(--slow) ease-out; }
+.film path { fill: var(--white); }
+.is-open .film { opacity: 0; }
+
+.shelf { height: 14px; background: var(--white); border-bottom: 10px solid var(--wall-deep); box-sizing: content-box; }
+
+/* 1. Front of the box */
+.hero { min-height: calc(100svh - var(--bar)); display: flex; flex-direction: column; justify-content: flex-end; }
+.hero .wrap { padding-top: .75rem; }
+.hero .box { max-width: 30rem; margin: 0 auto; }
+.hero h1 { font-weight: 900; font-stretch: 75%; font-size: min(calc(150cqi / var(--fit)), 15cqi); line-height: .95; letter-spacing: -.015em; }
+.hero__head { padding-bottom: .625rem; }
+.hero__tag { margin-top: .25rem; }
+.hero .window { height: clamp(190px, calc(100svh - 372px), 96cqi); }
+.hero .scene { --w: 3.5; }
+.hero__panel { padding-top: .75rem; display: grid; gap: .625rem; }
+.hero__date { font-weight: 900; font-stretch: 84%; font-size: 1.5rem; line-height: 1.1; }
+.hero__place { line-height: 1.3; }
+
+/* 2. Back of the box */
+.back { background: var(--yellow); }
+.back .wrap { display: grid; gap: 2rem; }
+.back .lead { margin-top: 1.25rem; }
+.facts { background: var(--white); border: 2px solid var(--ink); border-radius: var(--radius-sm); padding: 1rem 1rem 1.25rem; container-type: inline-size; }
+.facts__date { font-weight: 900; font-stretch: var(--narrow); font-size: 8.9cqi; line-height: 1; letter-spacing: -.01em; padding-bottom: .875rem; border-bottom: 12px solid var(--ink); }
+.facts__row { padding: .875rem 0; border-bottom: 1px solid var(--ink); }
+.facts__row:last-child { padding-bottom: 0; border-bottom: 0; }
+.facts__row small { display: block; font-size: 1rem; line-height: 1.4; }
+.facts__row--venue { border-top: 6px solid var(--ink); margin-top: -1px; }
+.facts dd { font-weight: 800; font-stretch: 84%; font-size: clamp(1.5rem, 7cqi, 2.25rem); line-height: 1.15; }
+.facts dd.facts__city { font-weight: 400; font-stretch: 100%; font-size: 1.0625rem; line-height: 1.5; }
+
+/* 3. Two single boxes */
+.pair { padding-bottom: 0; }
+.pair__head { margin-bottom: 2.5rem; }
+.pair__head .lead { margin-top: 1rem; }
+.pair__grid { display: grid; gap: 0; }
+.pair__cell { display: flex; flex-direction: column; justify-content: flex-end; }
+.pair__cell .box { width: 100%; max-width: 26rem; margin: 0 auto; }
+.pair__cell + .pair__cell { margin-top: 2.5rem; }
+.pair .window { height: clamp(260px, 88cqi, 400px); }
+.pair .scene { --w: 2.6; }
+.single { padding-top: 1rem; }
+.single h3 { font-weight: 900; font-stretch: 75%; font-size: clamp(1.25rem, min(10cqi, calc(165cqi / var(--word))), 2.625rem); line-height: 1; margin: .25rem 0 .5rem; text-wrap: balance; }
+.turn { position: absolute; bottom: 8px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--white); color: var(--ink); border: 2px solid var(--ink); transition: background-color var(--fast) ease-out; }
+.turn[hidden] { display: none; }
+.turn:hover { background: var(--yellow); }
+.turn:active { background: var(--yellow-edge); }
+.turn svg { width: 20px; height: 20px; }
+.turn--l { left: 8px; }
+.turn--r { right: 8px; }
+.bleed { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+
+/* 4. The shelf where they meet */
+.story { background: var(--white); }
+.story__head { margin-bottom: 2rem; }
+.story__head .cap { margin-top: 1rem; }
+.stage { position: sticky; top: var(--bar); z-index: 2; margin: 0 -1rem; background: var(--wall); }
+.stage .slot { position: relative; inset: auto; height: clamp(190px, 36svh, 320px); }
+.stage .scene { --w: 5.6; --u: min(100cqh / 3.5, 100cqw / 5.6); --p: 0; }
+.stage .openbox { position: absolute; left: 50%; bottom: calc(.02 * var(--u)); width: calc(4 * var(--u)); transform: translateX(-50%); }
+.stage .openbox .roof { height: calc(.42 * var(--u)); fill: var(--yellow); }
+.openbox__in { height: calc(2.92 * var(--u)); background: var(--inner); border: calc(.1 * var(--u)) solid var(--yellow); border-top-width: calc(.14 * var(--u)); position: relative; }
+.openbox__in .floor { height: calc(.3 * var(--u)); }
+.stage .fig { --sep: calc((50cqw - 1.22 * var(--u)) * (1 - var(--p)) + .7 * var(--u) * var(--p)); }
+.stage .fig--bride { transform: translateX(calc(-50% - var(--sep))); }
+.stage .fig--groom { transform: translateX(calc(-50% + var(--sep))); }
+.rail { display: flex; align-items: center; gap: .75rem; padding: .625rem 1rem; background: var(--red); color: var(--white); }
+.rail .cap { white-space: nowrap; }
+.rail__name { max-width: 28%; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+.rail__track { flex: 1; min-width: 2rem; height: 6px; background: var(--red-deep); border-radius: var(--radius-full); overflow: hidden; }
+.rail__fill { height: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: left; }
+#story-stage-text { min-width: 5rem; text-align: right; }
+.step { min-height: 52svh; display: flex; flex-direction: column; justify-content: center; }
+.step h3 { font-weight: 900; font-stretch: 75%; font-size: clamp(2rem, 9vw, 3.25rem); line-height: .95; text-wrap: balance; }
+.step p { font-size: clamp(1.125rem, 4.6vw, 1.5rem); line-height: 1.4; margin-top: .75rem; max-width: 32ch; text-wrap: pretty; }
+.step .cap { font-weight: 600; font-stretch: var(--wide); font-size: .8125rem; line-height: 1.35; color: var(--red); margin: 0 0 .75rem; max-width: none; }
+
+/* 5. Gift */
+.gift { background: var(--red); color: var(--white); }
+.gift :focus-visible, .foot :focus-visible { outline-color: var(--white); }
+.gift .wrap { display: grid; gap: 2rem; }
+.gift .lead { margin: 1.25rem 0 1rem; }
+.gift__more { color: var(--on-dark-muted); max-width: 40ch; }
+.slip { background: var(--white); color: var(--ink); border-radius: var(--radius-sm); padding: .25rem 1rem; }
+.slip div { padding: .875rem 0; border-bottom: 1px solid var(--ink); }
+.slip div:last-child { border-bottom: 0; }
+.slip dt { color: var(--muted); }
+.slip dd { font-weight: 800; font-stretch: 84%; font-size: 1.375rem; line-height: 1.25; overflow-wrap: anywhere; }
+.gift .btn { width: 100%; margin-top: 1rem; }
+.slip + .slip { margin-top: 1.25rem; }
+.slip .btn { margin: .25rem 0 .875rem; }
+.slip img { width: 220px; margin: 0 auto 1rem; }
+
+/* 6. Countdown, photos, reply, wishes: more print on the same packaging */
+.cd { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 1.75rem; max-width: 30rem; background: var(--ink); color: var(--white); border-radius: var(--radius-sm); }
+.cd div { padding: .875rem .25rem .75rem; text-align: center; }
+.cd div + div { border-left: 1px solid #5a504c; }
+.cd b { display: block; font-weight: 900; font-stretch: var(--narrow); font-size: clamp(2.25rem, 11vw, 3.25rem); line-height: 1; color: var(--yellow); font-variant-numeric: tabular-nums; }
+.cd-today { margin-top: 1.5rem; font-weight: 900; font-stretch: 75%; font-size: 2rem; line-height: 1; }
+.btn--ghost { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn--ghost:hover { background: var(--yellow); }
+.shots .h2, .guestbook .h2 { margin-bottom: 2rem; }
+.shots .photos button { padding: 8px 8px 20px; background: var(--white); border: 2px solid var(--ink); border-radius: var(--radius-sm); }
+.reply { background: var(--yellow); }
+.reply .wrap, .guestbook .wrap { display: grid; gap: 2rem 4rem; }
+.reply .lead { margin-top: 1rem; }
+.reply .form { max-width: none; padding: 1.25rem 1rem 1.5rem; background: var(--white); border: 2px solid var(--ink); border-radius: var(--radius-sm); }
+.guestbook { background: var(--white); }
+.guestbook .form { max-width: none; }
+.guestbook .h2 { margin-bottom: 0; }
+.wishlist { border-top: 12px solid var(--ink); }
+.wishlist li { padding: 1rem 0; border-bottom: 1px solid var(--ink); }
+.wishlist p:first-child { font-weight: 600; font-stretch: 84%; font-size: 1.375rem; line-height: 1.3; }
+.wishlist p + p { margin-top: .375rem; color: var(--muted); font-size: 1rem; }
+.wishlist b { color: var(--ink); font-weight: 800; }
+.form .label { font-weight: 700; }
+.thanks-title { font-weight: 900; font-stretch: 75%; font-size: 2.5rem; line-height: 1; }
+
+.foot { background: var(--ink); color: var(--white); padding: clamp(4rem, 9vw, 7rem) 0; }
+.foot__big { font-weight: 900; font-stretch: var(--narrow); font-size: clamp(3rem, 14vw, 7rem); line-height: .9; max-width: 12ch; text-wrap: balance; }
+.foot__names { font-weight: 800; font-stretch: 75%; font-size: 1.5rem; line-height: 1.2; color: var(--yellow); margin-top: 2rem; }
+
+@media (min-width: 640px) {
+  .wrap { padding: 0 2rem; }
+  .stage { margin: 0 -2rem; }
+  .rail { padding-left: 2rem; padding-right: 2rem; }
+  .hero .box { max-width: 36rem; }
+  .hero .window { height: clamp(220px, calc(100svh - 410px), 88cqi); }
+  .hero__date { font-size: 1.75rem; }
+  .facts { padding: 1.5rem 1.5rem 1.75rem; }
+  .pair__grid { grid-template-columns: 1fr 1fr; }
+  .pair__cell { padding: 0 1rem; }
+  .pair__cell:first-child { padding-left: 0; }
+  .pair__cell:last-child { padding-right: 0; }
+  .pair__cell + .pair__cell { margin-top: 0; }
+  .pair__cell .box { max-width: 28rem; display: flex; flex-direction: column; flex: 1; }
+  .pair__cell .box__body { flex: 1; }
+  .pair__cell .shelf { display: none; }
+  .gift__slip { max-width: 32rem; }
+}
+@media (max-width: 639px) { .pair__grid + .shelf { display: none; } }
+
+@media (min-width: 900px) {
+  .hero .box { max-width: 62rem; }
+  .hero .box__body { padding: 0 1.5rem 1.5rem; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); column-gap: 1.5rem; }
+  .hero__head { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+  .hero h1 { grid-column: 1 / -1; grid-row: 2; font-stretch: 100%; font-size: min(calc(115cqi / var(--fit)), 9cqi); }
+  .hero__tag { grid-row: 1; grid-column: 2; max-width: 32rem; text-align: right; }
+  .hero .window { height: clamp(250px, calc(100svh - 318px), 480px); }
+  .hero__panel { padding-top: 0; display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .hero__date { font-stretch: var(--narrow); font-size: clamp(3rem, 7cqi, 4.5rem); line-height: .9; }
+  .hero__place { font-size: 1.25rem; margin: 1rem 0; }
+  .hero__panel .btn { margin-top: auto; }
+  .back .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 4rem; align-items: center; }
+  .pair__head { display: grid; grid-template-columns: auto 1fr; gap: 3rem; align-items: end; }
+  .pair__head .lead { margin: 0 0 .25rem; }
+  .pair__cell { padding: 0 1.5rem; }
+  .story__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4rem; align-items: start; }
+  .stage { top: calc(50svh - 190px); margin: 0; }
+  .stage .slot { height: min(20rem, 50svh); }
+  .rail { padding-left: 1rem; padding-right: 1rem; }
+  .step { min-height: 70svh; }
+  .gift .wrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4rem; align-items: center; }
+  .gift__slip { max-width: none; }
+  .reply .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; }
+  .reply .form { padding: 2rem; }
+  .guestbook .wrap { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .guestbook .h2 { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: 0s !important; }
+  .stage { position: static; }
+  .step { min-height: 0; padding: 1.5rem 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- Drawn figures. They show until the 3D ones are ready, and stay if WebGL is missing.
+     100 units here are 1 unit in the 3D scene; the feet stand on y = 0. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="songket" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path fill="#c4162e" d="M0 0h16v16H0z"/>
+      <path fill="#e0a526" d="M0 16 8 3l8 13zM8 0l1.5 1.5L8 3 6.500 1.500z"/>
+      <path fill="#9e0f23" d="m8 8 3.500 6h-7z"/>
+    </pattern>
+    <symbol id="bride" viewBox="-130 -285 260 300">
+      <ellipse cx="0" cy="-2" rx="66" ry="8" fill="#1a1412" opacity=".18"/>
+      <path fill="#b87a10" d="M-104-160a104 104 0 0 1 208 0z"/>
+      <g fill="none" stroke-linecap="round">
+        <path stroke="#e0a526" stroke-width="2.500" stroke-dasharray=".1 13.400" d="M-112-160a112 112 0 0 1 224 0"/>
+        <path stroke="#e0a526" stroke-width="13" stroke-linecap="butt" stroke-dasharray="2 11.820" d="M-110-160a110 110 0 0 1 220 0"/>
+        <path stroke="#f2c04a" stroke-width="8" stroke-dasharray=".1 14.660" d="M-117-160a117 117 0 0 1 234 0"/>
+        <path stroke="#f2c04a" stroke-width="11" stroke-dasharray=".1 12.800" d="M-97-160a97 97 0 0 1 194 0"/>
+        <path stroke="#c4162e" stroke-width="10" stroke-dasharray=".1 12.200" d="M-85-160a85 85 0 0 1 170 0"/>
+        <path stroke="#f2c04a" stroke-width="10" stroke-dasharray=".1 11.920" d="M-74-160a74 74 0 0 1 148 0"/>
+      </g>
+      <path fill="url(#songket)" d="M-48-36-52-4Q0 6 52-4L48-36z"/>
+      <path fill="#c4162e" d="M-27-106C-34-84-45-60-50-32Q0-22 50-32 45-60 27-106z"/>
+      <path fill="none" stroke="#e0a526" stroke-width="5" d="M-50-32Q0-22 50-32"/>
+      <path fill="#9e0f23" d="M-32-112C-48-98-46-88-41-84Q0-70 41-84C46-88 48-98 32-112z"/>
+      <path fill="none" stroke="#e0a526" stroke-width="4" d="M-41-84Q0-70 41-84"/>
+      <g fill="none" stroke="#a81227" stroke-width="18" stroke-linecap="round">
+        <path d="M-37-86C-52-74-46-58-14-60"/><path d="M37-86C52-74 46-58 14-60"/>
+      </g>
+      <ellipse cx="0" cy="-60" rx="13" ry="9" fill="#f0c3a0"/>
+      <ellipse cx="0" cy="-155" rx="64" ry="60" fill="#9e0f23"/>
+      <ellipse cx="0" cy="-154" rx="46" ry="43" fill="#f0c3a0" stroke="#e0a526" stroke-width="4"/>
+      <path fill="none" stroke="#e0a526" stroke-width="11" stroke-linecap="round" stroke-dasharray=".1 10.500" d="M-58-180Q0-236 58-180"/>
+      <g fill="none" stroke="#f2c04a" stroke-width="6" stroke-linecap="round" stroke-dasharray=".1 7">
+        <path d="M-66-156v46M66-156v46"/>
+      </g>
+      <g fill="none" stroke="#1a1412" stroke-width="4" stroke-linecap="round">
+        <path d="M-29-150q7.500-10 15 0M14-150q7.500-10 15 0"/><path stroke="#9e0f23" d="M-6-135q6 5 12 0"/>
+      </g>
+      <g fill="#e8907c"><circle cx="-31" cy="-139" r="6"/><circle cx="31" cy="-139" r="6"/></g>
+    </symbol>
+    <symbol id="groom" viewBox="-130 -285 260 300">
+      <ellipse cx="0" cy="-2" rx="56" ry="8" fill="#1a1412" opacity=".18"/>
+      <path fill="#2b2320" d="M-31-34h28v28h-28zM3-34h28v28H3z"/>
+      <path fill="#1a1412" d="M-36-2q0-12 17-12T-2-2zM2-2q0-12 17-12T36-2z"/>
+      <path fill="url(#songket)" d="M-39-58-38-28Q0-20 38-28L39-58z"/>
+      <g fill="none" stroke="#1a1412" stroke-width="19" stroke-linecap="round">
+        <path d="M-34-92C-50-80-51-70-49-60"/><path d="M34-92C50-80 51-70 49-60"/>
+      </g>
+      <g fill="#f0c3a0"><circle cx="-49" cy="-48" r="9"/><circle cx="49" cy="-48" r="9"/></g>
+      <path stroke="#e0a526" stroke-width="4" d="M-58-57h18M40-57h18"/>
+      <path fill="#2b2320" d="M-25-106C-36-96-40-74-41-54Q0-46 41-54 40-74 25-106z"/>
+      <path fill="none" stroke="#e0a526" stroke-width="5" d="M-41-54Q0-46 41-54M0-98v48M-24-100Q0-88 24-100"/>
+      <g fill="#f0c3a0"><circle cx="-61" cy="-153" r="9"/><circle cx="61" cy="-153" r="9"/><ellipse cx="0" cy="-157" rx="61" ry="58"/></g>
+      <path fill="#2b2320" d="M-62-148Q-66-200-40-206H40Q66-200 62-148 56-172 42-182H-42Q-56-172-62-148z"/>
+      <path fill="url(#songket)" d="M-61-176-67-214-56-206-49-220-38-206-29-236-17-210-4-242 9-208 20-230 30-206 41-220 50-206 58-216 67-210 61-176Q0-192-61-176z"/>
+      <path fill="none" stroke="#f2c04a" stroke-width="3.500" stroke-linejoin="round" d="M-61-176-67-214-56-206-49-220-38-206-29-236-17-210-4-242 9-208 20-230 30-206 41-220 50-206 58-216 67-210 61-176Q0-192-61-176z"/>
+      <g fill="none" stroke="#1a1412" stroke-width="4" stroke-linecap="round">
+        <path d="M-32-152q8-10 16 0M16-152q8-10 16 0"/><path stroke="#9e0f23" d="M-7-135q7 6 14 0"/>
+      </g>
+      <g fill="#e8907c"><circle cx="-36" cy="-139" r="6"/><circle cx="36" cy="-139" r="6"/></g>
+    </symbol>
+    <!-- Top edge of every box: the gonjong roof line, cut from the card. -->
+    <symbol id="roof" viewBox="0 0 100 24" preserveAspectRatio="none">
+      <path d="M0 0C3 10 8 18 14 18 19 18 22 12 24 4 28 15 38 20 50 20 62 20 72 15 76 4 78 12 81 18 86 18 92 18 97 10 100 0V24H0z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <div class="wrap"><span class="bar__tag" data-text="names"></span></div>
+</header>
+
+<main>
+
+  <!-- 1. FRONT OF THE BOX -->
+  <section id="hero-cover" class="hero" aria-label="Cover">
+    <div class="wrap">
+      <div class="box">
+        <svg class="roof" aria-hidden="true"><use href="#roof"/></svg>
+        <div class="box__body">
+          <div class="hero__head">
+            <p class="cap">THE WEDDING OF</p>
+            <h1><span data-text="groom"></span> &amp; <span data-text="bride"></span></h1>
+            <p class="hero__tag" data-show="quote" data-text="quote"></p>
+          </div>
+          <div class="window">
+            <div class="slot" data-view="pair" role="img" aria-label="Bride and groom as vinyl figures in Minangkabau wedding dress">
+              <div class="scene">
+                <div class="floor"></div>
+                <svg class="fig" style="--x:-.47"><use href="#bride"/></svg>
+                <svg class="fig" style="--x:.89"><use href="#groom"/></svg>
+              </div>
+              <canvas></canvas>
+            </div>
+            <svg class="film" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M80 0h8L100 30V50zM92 0h3l5 12.500V20z"/></svg>
+          </div>
+          <div class="hero__panel">
+            <p class="hero__date" data-show="date" data-text="date"></p>
+            <p class="hero__place" data-show="venue" data-text="venue"></p>
+            <button id="open-invitation-btn" type="button" class="btn">[ OPEN INVITATION ]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="shelf"></div>
+  </section>
+
+  <!-- 2. BACK OF THE BOX: THE FACTS -->
+  <section id="section-invited" class="sec back" tabindex="-1">
+    <div class="wrap">
+      <div>
+        <h2 class="h2">YOU&rsquo;RE INVITED</h2>
+        <p class="lead">We joyfully invite you to celebrate<br /> the beginning of our forever.</p>
+        <div data-show="countdownTo">
+          <div class="cd" data-count-run><div><b data-count="days"></b><span class="cap">DAYS</span></div><div><b data-count="hours"></b><span class="cap">HRS</span></div><div><b data-count="minutes"></b><span class="cap">MIN</span></div><div><b data-count="seconds"></b><span class="cap">SEC</span></div></div>
+          <p class="cd-today" data-count-today>Today is the day!</p>
+        </div>
+      </div>
+      <div class="facts" data-show="hasDetails">
+        <p class="facts__date" data-show="dateLong" data-text="dateLong"></p>
+        <dl data-list="times"><template><div class="facts__row"><dt class="cap" data-text="label"></dt><dd><span data-text="time"></span></dd><dd class="facts__city" data-show="note" data-text="note"></dd></div></template></dl>
+        <dl>
+          <div class="facts__row" data-show="dressCode"><dt class="cap">DRESS CODE</dt><dd data-text="dressCode"></dd></div>
+          <div class="facts__row facts__row--venue" data-show="hasPlace"><dt class="cap">VENUE</dt><dd data-show="venue" data-text="venue"></dd><dd class="facts__city" data-show="address" data-text="address"></dd></div>
+        </dl>
+        <iframe class="map-frame" data-src="mapEmbed" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy" title="Map of the venue"></iframe>
+        <div class="map-links"><a class="btn" data-href="mapUrl" target="_blank" rel="noopener noreferrer">OPEN MAP</a><a class="btn btn--ghost" data-href="directionsUrl" target="_blank" rel="noopener noreferrer">DIRECTIONS</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. THE BRIDE & GROOM: ONE BOX EACH -->
+  <section id="section-couple" class="sec pair">
+    <div class="wrap">
+      <div class="pair__head">
+        <h2 class="h2">THE BRIDE &amp; GROOM</h2>
+        <p class="lead">Two hearts, one beautiful beginning.</p>
+      </div>
+      <div class="pair__grid">
+        <div class="pair__cell">
+          <article class="box box--red">
+            <svg class="roof" aria-hidden="true"><use href="#roof"/></svg>
+            <div class="box__body">
+              <div class="window">
+                <div class="slot" data-view="bride" role="img" aria-label="The bride as a vinyl figure: red baju kurung, hijab and gold suntiang">
+                  <div class="scene"><div class="floor"></div><svg class="fig"><use href="#bride"/></svg></div>
+                  <canvas></canvas>
+                </div>
+                <button type="button" class="turn turn--l" data-turn="bride" data-dir="-1" aria-label="Turn the bride to the left" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></svg></button>
+                <button type="button" class="turn turn--r" data-turn="bride" data-dir="1" aria-label="Turn the bride to the right" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.500a5.500 5.500 0 0 0 0 11H13"/></svg></button>
+              </div>
+              <div class="single"><p class="cap">THE BRIDE</p><h3 data-text="bride"></h3></div>
+            </div>
+          </article>
+          <div class="shelf bleed"></div>
+        </div>
+        <div class="pair__cell">
+          <article class="box box--black">
+            <svg class="roof" aria-hidden="true"><use href="#roof"/></svg>
+            <div class="box__body">
+              <div class="window">
+                <div class="slot" data-view="groom" role="img" aria-label="The groom as a vinyl figure: black jacket, songket sampin and saluak">
+                  <div class="scene"><div class="floor"></div><svg class="fig"><use href="#groom"/></svg></div>
+                  <canvas></canvas>
+                </div>
+                <button type="button" class="turn turn--l" data-turn="groom" data-dir="-1" aria-label="Turn the groom to the left" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></svg></button>
+                <button type="button" class="turn turn--r" data-turn="groom" data-dir="1" aria-label="Turn the groom to the right" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.500a5.500 5.500 0 0 0 0 11H13"/></svg></button>
+              </div>
+              <div class="single"><p class="cap">THE GROOM</p><h3 data-text="groom"></h3></div>
+            </div>
+          </article>
+          <div class="shelf bleed"></div>
+        </div>
+      </div>
+    </div>
+    <div class="shelf"></div>
+  </section>
+
+  <!-- 4. OUR LOVE STORY: SCROLLING MOVES THEM INTO ONE BOX -->
+  <section id="section-story" class="sec story" data-show="story">
+    <div class="wrap">
+      <div class="story__head">
+        <h2 class="h2">OUR LOVE STORY</h2>
+        <p class="cap">SCROLL TO BRING OUR WORLDS TOGETHER</p>
+      </div>
+      <div class="story__grid">
+        <div class="stage">
+          <div class="slot" data-view="story" role="img" aria-label="The two figures move along a shelf into one box">
+            <div class="scene" id="story-scene">
+              <div class="openbox">
+                <svg class="roof" aria-hidden="true"><use href="#roof"/></svg>
+                <div class="openbox__in"><div class="floor"></div></div>
+              </div>
+              <svg class="fig fig--bride"><use href="#bride"/></svg>
+              <svg class="fig fig--groom"><use href="#groom"/></svg>
+            </div>
+            <canvas></canvas>
+          </div>
+          <div class="rail">
+            <span class="cap rail__name" data-text="bride"></span>
+            <div class="rail__track"><div id="love-meter-fill" class="rail__fill"></div></div>
+            <span id="story-stage-text" class="cap" aria-hidden="true"></span>
+            <span class="cap rail__name" data-text="groom"></span>
+          </div>
+        </div>
+        <ol id="story-steps" data-list="story"><template><li class="step"><p class="cap">CHAPTER <span data-text="no"></span> // <span data-text="year"></span></p><h3 data-text="title"></h3><p data-show="text" data-text="text"></p></li></template></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. PHOTOS -->
+  <section class="sec shots" data-show="gallery">
+    <div class="wrap">
+      <h2 class="h2">OUR MOMENTS</h2>
+      <ul class="photos" data-list="gallery"><template><li><button type="button" data-photo data-label="alt"><img data-src="url" alt="" loading="lazy" /></button><p data-show="caption" data-text="caption"></p></li></template></ul>
+    </div>
+  </section>
+
+  <!-- 6. REPLY CARD -->
+  <section class="sec reply">
+    <div class="wrap">
+      <div><h2 class="h2">ARE YOU COMING?</h2><p class="lead">Please let us know if you can join us.</p></div>
+      <div data-form="rsvp"></div>
+    </div>
+  </section>
+
+  <!-- 7. WISHES -->
+  <section class="sec guestbook">
+    <div class="wrap">
+      <h2 class="h2">WEDDING WISHES</h2>
+      <ul class="wishlist" data-show="wishes" data-list="wishes"><template><li><p data-text="message"></p><p><b data-text="name"></b> · <span data-text="date"></span></p></li></template></ul>
+      <div data-form="wish"></div>
+    </div>
+  </section>
+
+  <!-- 8. GIFT -->
+  <section id="section-gift" class="sec gift" data-show="gifts">
+    <div class="wrap">
+      <div>
+        <h2 class="h2">WEDDING GIFT</h2>
+        <p class="lead">Your presence is the most precious gift to us.</p>
+        <p class="gift__more">For those who wish to send a wedding gift, we would be grateful for your kindness.</p>
+      </div>
+      <div class="gift__slip" data-list="gifts"><template>
+        <div class="slip">
+          <dl>
+            <div data-show="bank"><dt class="cap">Bank or wallet</dt><dd data-text="bank"></dd></div>
+            <div data-show="holder"><dt class="cap">Account name</dt><dd data-text="holder"></dd></div>
+            <div data-show="number"><dt class="cap">Account number</dt><dd data-text="number"></dd></div>
+          </dl>
+          <img data-src="qris" data-alt="qrisAlt" />
+          <p data-show="number"><button type="button" class="btn btn--yellow" data-copy="number" data-label="copyLabel">[ COPY NUMBER ]</button></p>
+        </div>
+      </template></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot__big">We can&rsquo;t wait to celebrate with you!</p>
+    <p class="foot__names" data-text="names"></p>
+    <p data-show="date" data-text="date"></p>
+  </div>
+</footer>
+
+<script type="module">
+import { start, calm, clamp, loadThree } from '../_shared/invitation.js';
+
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+let figures = null; // set once the 3D figures run
+
+$('open-invitation-btn').addEventListener('click', () => {
+  $('hero-cover').classList.add('is-open');
+  if (figures) figures.bowBoth();
+  setTimeout(() => {
+    const next = $('section-invited');
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+  }, 250);
+});
+
+// ------------------------------------------------------------------
+// Story: the guest's scroll moves the two figures into one box.
+// ------------------------------------------------------------------
+const steps = $('story-steps').getElementsByClassName('step');
+const storyScene = $('story-scene');
+let storyProgress = 0;
+
+function middle(el) {
+  const r = el.getBoundingClientRect();
+  return r.top + r.height / 2;
+}
+
+function updateStory() {
+  if (!steps.length) return;
+  let p = 1;
+  if (!calm.matches) {
+    const vh = window.innerHeight;
+    const wide = window.innerWidth >= 900;
+    const first = middle(steps[0]);
+    const last = middle(steps[steps.length - 1]);
+    const from = vh * (wide ? 0.6 : 0.8);
+    const to = vh * (wide ? 0.55 : 0.74);
+    // One chapter has no way to go, so it gets a third of the screen.
+    p = clamp((from - first) / Math.max(last - first + from - to, vh / 3));
+  }
+  storyProgress = p;
+  const percent = Math.round(p * 100);
+  storyScene.style.setProperty('--p', p.toFixed(4));
+  $('love-meter-fill').style.transform = `scaleX(${p.toFixed(4)})`;
+  $('story-stage-text').textContent = percent >= 98 ? 'FOREVER ♥' : `${percent}% SYNC`;
+  if (figures) figures.storyMoved();
+}
+
+window.addEventListener('scroll', updateStory, { passive: true });
+window.addEventListener('resize', updateStory);
+calm.addEventListener('change', updateStory);
+
+// ------------------------------------------------------------------
+// 3D figures. One WebGL context draws every slot on demand; the result
+// is copied to that slot's own canvas. Nothing runs between changes.
+// ------------------------------------------------------------------
+function startFigures(T) {
+  if (!T) return null;
+
+  const glCanvas = document.createElement('canvas');
+  const attrs = { alpha: true, antialias: true, premultipliedAlpha: true };
+  const gl = glCanvas.getContext('webgl2', attrs) || glCanvas.getContext('webgl', attrs);
+  if (!gl) return null;
+
+  const renderer = new T.WebGLRenderer({ canvas: glCanvas, context: gl, alpha: true, antialias: true });
+  renderer.setPixelRatio(1); // slots pass real pixels, capped at 2 per CSS pixel
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.setScissorTest(true);
+
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(22, 1, 0.5, 60);
+
+  // Shop light: a white room with two softboxes, baked for the vinyl shine.
+  // Baked once, and again if the browser takes the WebGL context away and returns it.
+  let light = null;
+  function bakeLight() {
+    const room = new T.Scene();
+    const roomGeo = new T.BoxGeometry(1, 1, 1);
+    const roomMats = [];
+    const panel = (level, side, pos, size) => {
+      const mat = new T.MeshBasicMaterial({ side });
+      mat.color.setScalar(level);
+      roomMats.push(mat);
+      const mesh = new T.Mesh(roomGeo, mat);
+      mesh.position.set(...pos);
+      mesh.scale.set(...size);
+      room.add(mesh);
+    };
+    panel(0.62, T.BackSide, [0, 0, 0], [20, 20, 20]);
+    panel(6, T.FrontSide, [-4, 8, 5], [7, 0.2, 4]);
+    panel(3, T.FrontSide, [9, 3, 4], [0.2, 7, 2]);
+    const pmrem = new T.PMREMGenerator(renderer);
+    renderer.setScissorTest(false);
+    const envTarget = pmrem.fromScene(room, 0.03);
+    renderer.setScissorTest(true);
+    scene.environment = envTarget.texture;
+    if (light) light.dispose();
+    light = envTarget;
+    pmrem.dispose();
+    roomGeo.dispose();
+    roomMats.forEach((m) => m.dispose());
+  }
+  bakeLight();
+
+  const key = new T.DirectionalLight(0xffffff, 0.85);
+  key.position.set(-3, 6, 6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -4.5;
+  key.shadow.camera.right = 4.5;
+  key.shadow.camera.top = 3.5;
+  key.shadow.camera.bottom = -3.5;
+  key.shadow.bias = -0.0008;
+  key.shadow.normalBias = 0.03;
+  scene.add(key);
+
+  // --- Materials -------------------------------------------------------
+  const colour = (hex) => new T.Color(hex).convertSRGBToLinear();
+  const vinyl = (hex, extra) => new T.MeshPhysicalMaterial(Object.assign({
+    color: colour(hex), roughness: 0.48, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.22, envMapIntensity: 0.5
+  }, extra));
+
+  // Songket: pucuk rebung (bamboo shoot) triangles, the same tile as the drawn figures.
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 64;
+  const ink = tile.getContext('2d');
+  const poly = (fill, pts) => {
+    ink.fillStyle = fill;
+    ink.beginPath();
+    pts.forEach(([x, y], i) => (i ? ink.lineTo(x, y) : ink.moveTo(x, y)));
+    ink.fill();
+  };
+  poly('#c4162e', [[0, 0], [64, 0], [64, 64], [0, 64]]);
+  poly('#e0a526', [[0, 64], [32, 12], [64, 64]]);
+  poly('#9e0f23', [[18, 56], [32, 32], [46, 56]]);
+  poly('#e0a526', [[32, 0], [38, 6], [32, 12], [26, 6]]);
+  const songket = (u, v) => {
+    const tex = new T.CanvasTexture(tile);
+    tex.encoding = T.sRGBEncoding;
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(u, v);
+    tex.anisotropy = 4;
+    return vinyl('#ffffff', { map: tex, side: T.DoubleSide });
+  };
+
+  const M = {
+    skin: vinyl('#f0c3a0'),
+    red: vinyl('#c4162e'),
+    deep: vinyl('#9e0f23', { side: T.DoubleSide }),
+    black: vinyl('#2b2320', { side: T.DoubleSide }),
+    gold: vinyl('#e0a526', { metalness: 0.1, roughness: 0.34, side: T.DoubleSide }),
+    line: new T.MeshBasicMaterial({ color: colour('#1a1412') }),
+    lip: new T.MeshBasicMaterial({ color: colour('#9e0f23') }),
+    blush: new T.MeshBasicMaterial({ color: colour('#e8907c'), transparent: true, opacity: 0.75 })
+  };
+
+  // --- Building blocks ---------------------------------------------------
+  const mesh = (parent, geo, mat, x, y, z) => {
+    const m = new T.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = m.receiveShadow = !mat.isMeshBasicMaterial;
+    parent.add(m);
+    return m;
+  };
+  const lathe = (pts) => new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), 56);
+  const ring = (parent, r, tube, y) => {
+    const geo = new T.TorusGeometry(r, tube, 10, 56);
+    geo.rotateX(Math.PI / 2);
+    return mesh(parent, geo, M.gold, 0, y, 0);
+  };
+  const tube = (pts, r, closed) => new T.TubeGeometry(
+    new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)), !!closed), closed ? 200 : 28, r, 12, !!closed);
+
+  // A limb is a tube with round ends, a gold cuff and a hand.
+  const limb = (parent, pts, r, mat, hand) => {
+    const curve = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)));
+    mesh(parent, new T.TubeGeometry(curve, 24, r, 14, false), mat);
+    mesh(parent, new T.SphereGeometry(r, 16, 12), mat, ...pts[0]);
+    const end = curve.getPoint(1);
+    const dir = curve.getTangent(1);
+    const cuff = mesh(parent, new T.TorusGeometry(r, 0.02, 8, 24), M.gold, end.x, end.y, end.z);
+    cuff.lookAt(end.clone().add(dir));
+    const palm = end.clone().addScaledVector(dir, hand * 0.55);
+    mesh(parent, new T.SphereGeometry(hand, 18, 14), M.skin, palm.x, palm.y, palm.z);
+  };
+
+  // Put a flat part on the face, looking outwards. lon/lat in radians.
+  const onFace = (parent, geo, mat, lon, lat, r) => {
+    const dir = new T.Vector3(Math.sin(lon) * Math.cos(lat), Math.sin(lat), Math.cos(lon) * Math.cos(lat));
+    const m = new T.Mesh(geo, mat);
+    m.position.copy(dir).multiplyScalar(r);
+    m.lookAt(dir.clone().multiplyScalar(r * 2));
+    parent.add(m);
+  };
+  const arc = (radius, thick, span, centre) => {
+    const geo = new T.TorusGeometry(radius, thick, 8, 24, span);
+    geo.rotateZ(centre - span / 2);
+    return geo;
+  };
+  // Smiling closed eyes, printed on: these two are their own characters.
+  const face = (head, spread) => {
+    [-1, 1].forEach((s) => {
+      onFace(head, arc(0.08, 0.017, 2.5, Math.PI / 2), M.line, s * spread, -0.02, 0.622);
+      onFace(head, new T.CircleGeometry(0.066, 24), M.blush, s * (spread + 0.19), -0.24, 0.627);
+    });
+    onFace(head, arc(0.075, 0.014, 1.9, -Math.PI / 2), M.lip, 0, -0.2, 0.622);
+    onFace(head, new T.SphereGeometry(0.03, 14, 10), M.skin, 0, -0.13, 0.622);
+  };
+  // A head covering: a sphere with a round opening for the face.
+  const shell = (parent, r, open, tilt, mat) => {
+    const geo = new T.SphereGeometry(r, 48, 32, 0, Math.PI * 2, open, Math.PI - open);
+    geo.rotateX(Math.PI / 2 - tilt);
+    return mesh(parent, geo, mat);
+  };
+  const beads = (parent, r, mat, places) => {
+    const inst = new T.InstancedMesh(new T.SphereGeometry(r, 12, 9), mat, places.length);
+    const at = new T.Matrix4();
+    places.forEach((p, i) => inst.setMatrixAt(i, at.makeTranslation(...p)));
+    inst.castShadow = inst.receiveShadow = true;
+    parent.add(inst);
+    return inst;
+  };
+  const fan = (r, gap, z, tilt) => {
+    const n = Math.round((Math.PI * r) / gap);
+    return Array.from({ length: n + 1 }, (_, i) => {
+      const a = (Math.PI * i) / n;
+      const y = Math.sin(a) * r;
+      return [Math.cos(a) * r, y * Math.cos(tilt) + 0.04, z + y * Math.sin(tilt)];
+    });
+  };
+
+  // Contact shadow on the shelf
+  const dot = document.createElement('canvas');
+  dot.width = dot.height = 128;
+  const soft = dot.getContext('2d');
+  const grad = soft.createRadialGradient(64, 64, 8, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(26,20,18,.55)');
+  grad.addColorStop(0.55, 'rgba(26,20,18,.28)');
+  grad.addColorStop(1, 'rgba(26,20,18,0)');
+  soft.fillStyle = grad;
+  soft.fillRect(0, 0, 128, 128);
+  const shadowMat = new T.MeshBasicMaterial({ map: new T.CanvasTexture(dot), transparent: true, depthWrite: false });
+  const shadowGeo = new T.PlaneGeometry(1.7, 1.7);
+  shadowGeo.rotateX(-Math.PI / 2);
+
+  function figure(build) {
+    const stand = new T.Group(); // place on the shelf and turn
+    const head = new T.Group();  // bows from the neck
+    head.position.y = 1.05;
+    const skull = new T.Group();
+    skull.position.y = 0.5;
+    head.add(skull);
+    stand.add(head);
+    mesh(stand, shadowGeo, shadowMat, 0, 0.004, 0);
+    build(stand, skull);
+    scene.add(stand);
+    return { stand, head };
+  }
+
+  const bride = figure((body, skull) => {
+    mesh(body, lathe([[0, 0.01], [0.5, 0.01], [0.52, 0.05], [0.5, 0.2], [0.47, 0.4]]), songket(14, 1));
+    mesh(body, lathe([[0.505, 0.33], [0.515, 0.34], [0.46, 0.56], [0.37, 0.8], [0.28, 1], [0, 1.06]]), M.red);
+    ring(body, 0.51, 0.02, 0.34);
+    mesh(body, lathe([[0.18, 1.16], [0.33, 1.08], [0.43, 0.94], [0.44, 0.86]]), M.deep);
+    ring(body, 0.44, 0.018, 0.86);
+    [-1, 1].forEach((s) => limb(body, [[s * 0.38, 0.88, 0.02], [s * 0.54, 0.72, 0.16], [s * 0.38, 0.61, 0.4], [s * 0.13, 0.6, 0.52]], 0.09, M.red, 0.085));
+
+    const round = new T.Group();
+    round.scale.set(1, 0.94, 0.97);
+    skull.add(round);
+    mesh(round, new T.SphereGeometry(0.62, 48, 36), M.skin);
+    face(round, 0.34);
+    shell(round, 0.655, 0.82, 0, M.deep);
+    mesh(round, new T.TorusGeometry(0.655 * Math.sin(0.82), 0.02, 10, 56), M.gold, 0, 0, 0.655 * Math.cos(0.82));
+
+    // Suntiang: rows of gold flowers, ear to ear
+    const plate = new T.RingGeometry(0.5, 1.02, 64, 1, 0, Math.PI);
+    mesh(skull, plate, M.gold, 0, 0.04, -0.12);
+    beads(skull, 0.05, M.gold, fan(0.69, 0.1, 0, 0.62));
+    beads(skull, 0.052, M.red, fan(0.73, 0.105, 0, 0.36));
+    beads(skull, 0.056, M.gold, fan(0.79, 0.112, -0.02, 0.14));
+    beads(skull, 0.056, M.red, fan(0.88, 0.112, -0.06, 0));
+    beads(skull, 0.058, M.gold, fan(0.98, 0.116, -0.1, 0));
+    const tips = fan(1.13, 0.15, -0.12, 0);
+    beads(skull, 0.036, M.gold, tips);
+    tips.forEach(([x, y]) => {
+      const stem = mesh(skull, new T.CylinderGeometry(0.009, 0.009, 0.14, 6), M.gold, x * 0.94, (y - 0.04) * 0.94 + 0.04, -0.12);
+      stem.rotation.z = Math.atan2(y - 0.04, x) - Math.PI / 2;
+    });
+    const drops = [];
+    [-1, 1].forEach((s) => [0.68, 0.76].forEach((x, k) => {
+      for (let i = 0; i < 8 - k * 2; i++) drops.push([s * x, -0.04 - i * 0.062, 0.1]);
+    }));
+    beads(skull, 0.029, M.gold, drops);
+  });
+
+  const groom = figure((body, skull) => {
+    [-1, 1].forEach((s) => {
+      mesh(body, new T.CylinderGeometry(0.15, 0.14, 0.34, 24), M.black, s * 0.17, 0.2, 0);
+      const shoe = new T.SphereGeometry(0.17, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+      shoe.scale(0.95, 0.75, 1.3);
+      mesh(body, shoe, M.black, s * 0.17, 0.005, 0.06);
+    });
+    mesh(body, lathe([[0, 0.27], [0.385, 0.27], [0.4, 0.31], [0.39, 0.6]]), songket(12, 1.300));
+    mesh(body, lathe([[0, 0.53], [0.415, 0.53], [0.42, 0.56], [0.4, 0.74], [0.34, 0.92], [0.25, 1.03], [0, 1.08]]), M.black);
+    ring(body, 0.418, 0.02, 0.55);
+    ring(body, 0.25, 0.024, 1.03);
+    mesh(body, tube([[0, 1.03, 0.26], [0, 0.92, 0.346], [0, 0.74, 0.406], [0, 0.55, 0.424]], 0.02), M.gold);
+    [-1, 1].forEach((s) => limb(body, [[s * 0.33, 0.92, 0], [s * 0.49, 0.78, 0.04], [s * 0.51, 0.6, 0.12]], 0.1, M.black, 0.09));
+    const keris = mesh(body, new T.BoxGeometry(0.06, 0.3, 0.05), M.gold, 0.15, 0.56, 0.41);
+    keris.rotation.z = 0.7;
+
+    const round = new T.Group();
+    round.scale.set(1, 0.94, 0.97);
+    skull.add(round);
+    mesh(round, new T.SphereGeometry(0.62, 48, 36), M.skin);
+    face(round, 0.36);
+    shell(round, 0.64, 1.16, 0.4, M.black);
+    [-1, 1].forEach((s) => mesh(round, new T.SphereGeometry(0.095, 18, 14), M.skin, s * 0.63, -0.02, 0.04));
+
+    // Saluak: a folded songket cloth whose pleats rise to an off-centre peak
+    const SEG = 120;
+    const cloth = new T.CylinderGeometry(0.69, 0.6, 0.34, SEG, 1, true);
+    const at = cloth.attributes.position;
+    const edge = [];
+    for (let i = 0; i <= SEG; i++) {
+      const x = at.getX(i), z = at.getZ(i);
+      const from = Math.atan2(x, z) + 0.3;
+      const near = Math.exp(-Math.pow(from / 0.75, 2));
+      const fold = 1 - Math.abs(((i / 10) % 1) * 2 - 1);
+      const y = 0.17 + 0.05 * fold + near * (0.1 + 0.2 * fold);
+      at.setY(i, y);
+      if (i < SEG) edge.push([x, y, z]);
+    }
+    cloth.computeVertexNormals();
+    mesh(skull, cloth, songket(14, 1.200), 0, 0.37, 0);
+    const trim = new T.CatmullRomCurve3(edge.map((p) => new T.Vector3(...p)), true, 'catmullrom', 0);
+    mesh(skull, new T.TubeGeometry(trim, 240, 0.014, 8, true), M.gold, 0, 0.37, 0);
+    ring(skull, 0.605, 0.022, 0.2);
+    const crown = new T.SphereGeometry(0.62, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+    crown.scale(1, 0.4, 1);
+    mesh(skull, crown, M.deep, 0, 0.34, 0);
+  });
+
+  // --- Slots -------------------------------------------------------------
+  // w and h are the part of the world a slot must show, in figure units.
+  const people = { bride, groom };
+  const layouts = {
+    pair: { w: 3.5, h: 3, who: { bride: { x: -0.47, z: -0.15, yaw: 0.12 }, groom: { x: 0.89, z: 0.15, yaw: -0.16 } } },
+    bride: { w: 2.6, h: 3, who: { bride: { x: 0, z: 0, yaw: 0 } } },
+    groom: { w: 2.6, h: 3, who: { groom: { x: 0, z: 0, yaw: 0 } } },
+    story: { w: 5.6, h: 3.5, who: { bride: { x: -1, z: -0.1, yaw: 0 }, groom: { x: 1, z: 0.1, yaw: 0 } } }
+  };
+  const FLOOR = 0.15;
+  const views = Array.from(document.querySelectorAll('.slot')).map((el) => ({
+    el,
+    name: el.dataset.view,
+    layout: layouts[el.dataset.view],
+    canvas: el.querySelector('canvas'),
+    turned: { bride: 0, groom: 0 },
+    bow: {},
+    turning: {},
+    seen: false,
+    dirty: true
+  }));
+
+  let raf = 0;
+  let lost = false;
+
+  function wake(view) {
+    if (view) view.dirty = true;
+    if (!raf && !lost && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+
+  function animateView(view, now) {
+    Object.keys(view.turning).forEach((who) => {
+      const t = view.turning[who];
+      const k = clamp((now - t.start) / 320);
+      view.turned[who] = t.from + (t.to - t.from) * (k * k * (3 - 2 * k));
+      view.dirty = true;
+      if (k === 1) delete view.turning[who];
+    });
+    Object.keys(view.bow).forEach((who) => {
+      view.dirty = true;
+      if (now - view.bow[who] >= 480) delete view.bow[who];
+    });
+    return Object.keys(view.turning).length + Object.keys(view.bow).length > 0;
+  }
+
+  function render(view, now) {
+    const cssW = view.el.clientWidth;
+    const cssH = view.el.clientHeight;
+    if (!cssW || !cssH) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(cssW * ratio);
+    const h = Math.round(cssH * ratio);
+    if (view.canvas.width !== w || view.canvas.height !== h) {
+      view.canvas.width = w;
+      view.canvas.height = h;
+    }
+    if (glCanvas.width < w || glCanvas.height < h) {
+      renderer.setSize(Math.max(glCanvas.width, w), Math.max(glCanvas.height, h), false);
+    }
+
+    const { layout } = view;
+    const worldH = Math.max(layout.h, layout.w * (h / w));
+    const worldW = worldH * (w / h);
+    camera.aspect = w / h;
+    camera.position.set(0, worldH / 2 - FLOOR, worldH / 2 / Math.tan((camera.fov * Math.PI) / 360));
+    camera.updateProjectionMatrix();
+
+    Object.keys(people).forEach((who) => {
+      const person = people[who];
+      const spot = layout.who[who];
+      person.stand.visible = !!spot;
+      if (!spot) return;
+      let { x, yaw } = spot;
+      if (view.name === 'story') {
+        const side = who === 'bride' ? -1 : 1;
+        const apart = worldW / 2 - 1.22;
+        x = side * (apart + (0.7 - apart) * storyProgress);
+        // They look at each other on the way and at the guest at the end
+        yaw = -side * (0.15 + 0.75 * Math.sin(Math.min(1, storyProgress + 0.12) * Math.PI));
+      }
+      person.stand.position.set(x, 0, spot.z);
+      person.stand.rotation.y = yaw + view.turned[who];
+      const started = view.bow[who];
+      person.head.rotation.x = started === undefined ? 0 : 0.34 * Math.sin(clamp((now - started) / 480) * Math.PI);
+    });
+
+    renderer.setViewport(0, 0, w, h);
+    renderer.setScissor(0, 0, w, h);
+    renderer.render(scene, camera);
+    const out = view.canvas.getContext('2d');
+    out.clearRect(0, 0, w, h);
+    out.drawImage(glCanvas, 0, glCanvas.height - h, w, h, 0, 0, w, h);
+    view.dirty = false;
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (lost) return;
+    let moving = false;
+    views.forEach((view) => {
+      moving = animateView(view, now) || moving;
+      if (view.dirty && view.seen) render(view, now);
+    });
+    if (moving) wake();
+  }
+
+  // --- Drag to turn, tap for a bow -----------------------------------------
+  const nearest = (view, clientX) => {
+    const names = Object.keys(view.layout.who);
+    if (names.length === 1) return names[0];
+    const r = view.el.getBoundingClientRect();
+    const split = view.name === 'pair' ? 0.57 : 0.5;
+    return (clientX - r.left) / r.width < split ? 'bride' : 'groom';
+  };
+  const bow = (view, who) => {
+    if (calm.matches || view.bow[who] !== undefined) return;
+    view.bow[who] = performance.now();
+    wake(view);
+  };
+
+  views.forEach((view) => {
+    let held = null;
+    view.el.addEventListener('pointerdown', (e) => {
+      if (calm.matches || lost || e.button !== 0) return;
+      held = { id: e.pointerId, x: e.clientX, y: e.clientY, who: nearest(view, e.clientX), base: 0, dragging: false };
+    });
+    view.el.addEventListener('pointermove', (e) => {
+      if (!held || e.pointerId !== held.id) return;
+      const dx = e.clientX - held.x;
+      if (!held.dragging) {
+        if (Math.abs(dx) < 6) return;
+        held.dragging = true;
+        held.x = e.clientX;
+        delete view.turning[held.who];
+        held.base = view.turned[held.who];
+        view.el.setPointerCapture(e.pointerId);
+        view.el.classList.add('is-held');
+        return;
+      }
+      view.turned[held.who] = held.base + dx * 0.012;
+      wake(view);
+    });
+    const release = (e) => {
+      if (!held || e.pointerId !== held.id) return;
+      const still = Math.abs(e.clientX - held.x) < 6 && Math.abs(e.clientY - held.y) < 6;
+      if (e.type === 'pointerup' && !held.dragging && still) bow(view, held.who);
+      held = null;
+      view.el.classList.remove('is-held');
+    };
+    view.el.addEventListener('pointerup', release);
+    view.el.addEventListener('pointercancel', release);
+  });
+
+  const turnButtons = Array.from(document.querySelectorAll('[data-turn]'));
+  turnButtons.forEach((btn) => {
+    const view = views.find((v) => v.name === btn.dataset.turn);
+    const who = btn.dataset.turn;
+    btn.addEventListener('click', () => {
+      const from = view.turned[who];
+      const goal = view.turning[who] ? view.turning[who].to : from;
+      view.turning[who] = { from, to: goal + (Number(btn.dataset.dir) * Math.PI) / 4, start: performance.now() };
+      wake(view);
+    });
+  });
+
+  // --- Life cycle ------------------------------------------------------------
+  function setMode() {
+    root.classList.toggle('is-3d', !lost);
+    root.classList.toggle('static-figs', lost || calm.matches);
+    turnButtons.forEach((btn) => { btn.hidden = lost || calm.matches; });
+    if (calm.matches) {
+      views.forEach((view) => {
+        view.turning = {};
+        view.bow = {};
+        view.turned = { bride: 0, groom: 0 };
+        view.dirty = true;
+      });
+    }
+    wake();
+  }
+
+  const near = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const view = views.find((v) => v.el === entry.target);
+      view.seen = entry.isIntersecting;
+      if (view.seen && view.dirty) wake();
+    });
+  }, { rootMargin: '200px 0px' });
+  const sized = new ResizeObserver((entries) => {
+    entries.forEach((entry) => wake(views.find((v) => v.el === entry.target)));
+  });
+  views.forEach((view) => { near.observe(view.el); sized.observe(view.el); });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    } else {
+      wake();
+    }
+  });
+  glCanvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    lost = true;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    setMode();
+  });
+  glCanvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    bakeLight();
+    views.forEach((view) => { view.dirty = true; });
+    setMode();
+  });
+  calm.addEventListener('change', setMode);
+  setMode();
+
+  return {
+    bowBoth() { bow(views[0], 'bride'); bow(views[0], 'groom'); },
+    storyMoved() { wake(views.find((v) => v.name === 'story')); }
+  };
+}
+
+root.classList.add('static-figs');
+let asked = false;
+start(() => {
+  updateStory();
+  if (asked) return;
+  asked = true;
+  // After first paint: the drawn figures are already on the shelf
+  requestAnimationFrame(() => setTimeout(async () => {
+    try {
+      figures = startFigures(await loadThree());
+    } catch {
+      root.classList.remove('is-3d');
+    }
+  }, 0));
+});
+</script>
+</body>
+</html>
