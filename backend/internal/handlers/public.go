@@ -97,9 +97,21 @@ func GetGuestBySlugHandler(c *gin.Context) {
 		return
 	}
 
-	var guest models.Guest
-	err = db.QueryRow(ctx, "SELECT id, couple_id, full_name, slug, phone, notes, attendance_status, invitation_sent, invitation_opened, invitation_opened_at, created_at, updated_at FROM guests WHERE couple_id = $1 AND slug = $2", coupleID, guestSlug).Scan(
-		&guest.ID, &guest.CoupleID, &guest.FullName, &guest.Slug, &guest.Phone, &guest.Notes,
+	// Anyone can guess a guest's address, so the phone number and the couple's notes stay out.
+	var guest struct {
+		ID                 int        `json:"id"`
+		CoupleID           string     `json:"couple_id"`
+		FullName           string     `json:"full_name"`
+		Slug               string     `json:"slug"`
+		AttendanceStatus   string     `json:"attendance_status"`
+		InvitationSent     bool       `json:"invitation_sent"`
+		InvitationOpened   bool       `json:"invitation_opened"`
+		InvitationOpenedAt *time.Time `json:"invitation_opened_at,omitempty"`
+		CreatedAt          time.Time  `json:"created_at"`
+		UpdatedAt          time.Time  `json:"updated_at"`
+	}
+	err = db.QueryRow(ctx, "SELECT id, couple_id, full_name, slug, attendance_status, invitation_sent, invitation_opened, invitation_opened_at, created_at, updated_at FROM guests WHERE couple_id = $1 AND slug = $2", coupleID, guestSlug).Scan(
+		&guest.ID, &guest.CoupleID, &guest.FullName, &guest.Slug,
 		&guest.AttendanceStatus, &guest.InvitationSent, &guest.InvitationOpened,
 		&guest.InvitationOpenedAt, &guest.CreatedAt, &guest.UpdatedAt,
 	)
