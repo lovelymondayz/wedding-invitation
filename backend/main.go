@@ -29,6 +29,14 @@ func main() {
 		}
 	}
 
+	// Start background cleanup: delete couples 60 days after wedding
+	go startCleanupJob()
+
+	log.Printf("Server starting on port %s", cfg.Port)
+	runServer(&http.Server{Addr: ":" + cfg.Port, Handler: newRouter(cfg)})
+}
+
+func newRouter(cfg *config.Config) *gin.Engine {
 	r := gin.Default()
 	r.Use(middleware.CORSMiddleware())
 	r.Use(middleware.CSRFMiddleware())
@@ -38,9 +46,6 @@ func main() {
 		c.Set("jwtSecret", cfg.JWTSecret)
 		c.Next()
 	})
-
-	// Start background cleanup: delete couples 60 days after wedding
-	go startCleanupJob()
 
 	// Static file serving for uploads
 	r.Static("/uploads", "./uploads")
@@ -101,7 +106,7 @@ func main() {
 	admin.Use(middleware.AuthMiddleware(cfg.JWTSecret))
 	{
 		admin.GET("/auth/me", handlers.MeHandler)
-		admin.POST("/auth/reset-password", handlers.ResetPasswordHandler)
+		admin.POST("/auth/reset-password", middleware.RequireSuperAdmin(), handlers.ResetPasswordHandler)
 
 		// Super admin: list all couples
 		admin.GET("/couples", handlers.AdminListCouplesHandler)
@@ -164,8 +169,7 @@ func main() {
 		}
 	}
 
-	log.Printf("Server starting on port %s", cfg.Port)
-	runServer(&http.Server{Addr: ":" + cfg.Port, Handler: r})
+	return r
 }
 
 // startCleanupJob runs daily and deletes couples whose wedding was 60+ days ago
