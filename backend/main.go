@@ -36,8 +36,15 @@ func main() {
 	runServer(&http.Server{Addr: ":" + cfg.Port, Handler: newRouter(cfg)})
 }
 
+// trustedProxies are the private networks nginx and the tunnel connect from. Only their
+// X-Forwarded-For entries count, so a client cannot choose its own address and dodge the rate limits.
+var trustedProxies = []string{"127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"}
+
 func newRouter(cfg *config.Config) *gin.Engine {
 	r := gin.Default()
+	if err := r.SetTrustedProxies(trustedProxies); err != nil {
+		log.Fatalf("trusted proxies: %v", err)
+	}
 	r.Use(middleware.CORSMiddleware())
 	r.Use(middleware.CSRFMiddleware())
 
@@ -73,7 +80,7 @@ func newRouter(cfg *config.Config) *gin.Engine {
 	public := r.Group("/api/v1")
 	{
 		// Couple creation (from homepage form)
-		public.POST("/couples", handlers.CreateCoupleHandler)
+		public.POST("/couples", middleware.RateLimitCreateCouple(), handlers.CreateCoupleHandler)
 
 		// Couple-scoped public routes
 		couple := public.Group("/couples/:coupleSlug")
