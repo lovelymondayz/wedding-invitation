@@ -19,6 +19,8 @@ const STEPS = [
   { title: 'Read the replies', desc: 'RSVPs and wishes from the page arrive in your dashboard.' },
 ];
 
+const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
 export const HomePage: FC = () => {
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -135,9 +137,9 @@ export const HomePage: FC = () => {
 
         <section className="border-y border-border bg-surface px-4 py-16 md:px-8 md:py-20">
           <div className="mx-auto max-w-6xl">
-            <h2 className="font-display text-title">Three designs</h2>
+            <h2 className="font-display text-title">{COUNT[templates.length] || templates.length} designs</h2>
             <p className="mt-2 max-w-xl text-text-muted">You can switch later in the settings. Everything you filled in stays.</p>
-            <ul className="mt-10 grid gap-10 sm:grid-cols-3 sm:gap-6 lg:gap-10">
+            <ul className="mt-10 grid gap-10 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 lg:gap-8">
               {templates.map((t) => (
                 <li key={t.id} className="flex flex-col">
                   <TemplateSwatch theme={t.theme} groom={groom} bride={bride} large />
@@ -173,23 +175,25 @@ export const HomePage: FC = () => {
           <div className="mx-auto max-w-4xl">
             <h2 className="font-display text-title">What each design shows</h2>
             <p className="mt-2 text-text-muted">Sections you leave empty stay off the page.</p>
-            <table className="mt-8 w-full table-fixed text-left">
+            {/* The table is wider than a phone, so it scrolls in its own box and keeps the section names in view. */}
+            <div className="relative mt-8 overflow-x-auto" role="region" aria-label="Sections per design" tabIndex={0}>
+            <table className="w-full min-w-max border-separate border-spacing-0 text-left">
               <thead>
-                <tr className="border-b border-border-strong align-bottom text-sm">
-                  <th scope="col" className="w-2/5 py-3 pr-2 font-semibold">Section</th>
+                <tr className="align-bottom text-sm">
+                  <th scope="col" className="sticky left-0 w-36 border-b border-border-strong bg-surface py-3 pr-3 font-semibold sm:w-48">Section</th>
                   {templates.map((t) => (
-                    <th key={t.id} scope="col" className="px-1 py-3 text-center font-semibold">{t.name}</th>
+                    <th key={t.id} scope="col" className="w-24 border-b border-border-strong px-2 py-3 text-center font-semibold">{t.name}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {[...SHARED_SECTIONS, ...EXTRA_SECTIONS].map((row) => (
                   <tr key={row}>
-                    <th scope="row" className="py-3 pr-2 font-normal">{row}</th>
+                    <th scope="row" className="sticky left-0 w-36 border-b border-border bg-surface py-3 pr-3 font-normal sm:w-48">{row}</th>
                     {templates.map((t) => {
                       const has = (SHARED_SECTIONS as readonly string[]).includes(row) || (t.extras as string[]).includes(row);
                       return (
-                        <td key={t.id} className="px-1 py-3 text-center">
+                        <td key={t.id} className="border-b border-border px-2 py-3 text-center">
                           {has ? (
                             <Check size={20} strokeWidth={2} className="mx-auto text-primary" aria-hidden="true" />
                           ) : (
@@ -203,6 +207,7 @@ export const HomePage: FC = () => {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </section>
 
