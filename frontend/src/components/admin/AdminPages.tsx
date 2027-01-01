@@ -576,7 +576,7 @@ const SETTINGS: { title: string; fields: SettingField[] }[] = [
     fields: [
       { key: 'groom_name', label: 'Groom Name' },
       { key: 'bride_name', label: 'Bride Name' },
-      { key: 'quote', label: 'Quote', hint: 'Shown under the date on Classic Elegance' },
+      { key: 'quote', label: 'Quote', hint: 'Shown on Classic Elegance, Pop-Up Book, Window Box, Songket Weave and Neon House' },
     ],
   },
   {

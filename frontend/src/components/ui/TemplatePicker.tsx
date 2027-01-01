@@ -8,6 +8,10 @@ const nameStyle: Record<string, string> = {
   'theme-classic': 'font-display',
   'theme-bold': 'text-left font-semibold tracking-tight',
   'theme-luxe': 'font-display',
+  'theme-popup': 'font-popup text-primary',
+  'theme-windowbox': 'font-semibold uppercase tracking-tight',
+  'theme-songket': 'font-songket font-semibold uppercase',
+  'theme-neon': 'font-neon text-primary',
 };
 
 /** A small print of the template: its own paper, ink and type. */
@@ -59,13 +63,17 @@ const inert = { inert: '' } as Record<string, string>;
 export const TemplatePreview: FC<{ id: number; couple?: Partial<Couple> }> = ({ id, couple = {} }) => {
   const Template = getTemplate(id).component;
   const typed = Object.fromEntries(Object.entries(couple).filter(([, v]) => v));
-  const merged = { ...SAMPLE_DATA.couple, ...typed };
+  const sample = couple.wedding_time ? { ...SAMPLE_DATA.couple, ceremony_time: '', reception_time: '' } : SAMPLE_DATA.couple;
+  const merged = { ...sample, ...typed };
   const data = {
     ...SAMPLE_DATA,
     couple: merged,
     countdown: { ...SAMPLE_DATA.countdown, wedding_date: merged.wedding_date, wedding_time: merged.wedding_time },
+    // A typed time replaces the sample times, otherwise the preview would show both.
+    schedule: couple.wedding_time ? [] : SAMPLE_DATA.schedule,
     gallery: [],
     music: null,
+    preview: true,
   };
   return (
     <div className="relative h-80 overflow-hidden rounded-lg border border-border-strong bg-surface" aria-hidden="true" {...inert}>

@@ -8,8 +8,8 @@
 @layer base {
   html { @apply scroll-smooth; }
   body { @apply font-sans bg-bg text-text overflow-x-hidden antialiased; }
-  .theme-classic, .theme-bold, .theme-luxe { @apply bg-bg text-text; }
-  .theme-luxe { color-scheme: dark; }
+  .theme-classic, .theme-bold, .theme-luxe, .theme-popup, .theme-windowbox, .theme-songket, .theme-neon { @apply bg-bg text-text; }
+  .theme-luxe, .theme-neon { color-scheme: dark; }
   h1, h2, h3, p, dd, td, span, li { overflow-wrap: anywhere; }
   :focus-visible { @apply outline outline-2 outline-offset-2 outline-primary; }
   .on-primary-surface :focus-visible { @apply outline-on-primary; }

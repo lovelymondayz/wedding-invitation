@@ -71,3 +71,74 @@
   --info: 156 199 230; /* #9CC7E6 */
   --info-subtle: 24 42 56; /* #182A38 */
 }
+
+/* The static themes (public/themes) carry their own CSS. These colours are for what the app draws around them:
+   the music player, and their cards in the picker. */
+.theme-popup {
+  --bg: 255 253 251; /* #FFFDFB */
+  --surface: 255 255 255; /* #FFFFFF */
+  --surface-alt: 238 245 251; /* #EEF5FB */
+  --border: 233 202 212; /* #E9CAD4 */
+  --border-strong: 138 127 154; /* #8A7F9A */
+  --text: 43 54 97; /* #2B3661 */
+  --text-muted: 86 96 138; /* #56608A */
+  --text-subtle: 95 105 146; /* #5F6992 */
+  --primary: 174 47 89; /* #AE2F59 */
+  --primary-hover: 143 36 72; /* #8F2448 */
+  --primary-active: 117 27 57; /* #751B39 */
+  --primary-subtle: 251 230 236; /* #FBE6EC */
+}
+
+.theme-windowbox {
+  --bg: 255 199 44; /* #FFC72C */
+  --surface: 255 255 255; /* #FFFFFF */
+  --surface-alt: 255 243 207; /* #FFF3CF */
+  --border: 217 154 0; /* #D99A00 */
+  --border-strong: 26 20 18; /* #1A1412 */
+  --text: 26 20 18; /* #1A1412 */
+  --text-muted: 77 70 67; /* #4D4643 */
+  --text-subtle: 90 82 78; /* #5A524E */
+  --primary: 158 15 35; /* #9E0F23 */
+  --primary-hover: 127 10 27; /* #7F0A1B */
+  --primary-active: 98 7 20; /* #620714 */
+  --primary-subtle: 252 228 230; /* #FCE4E6 */
+}
+
+.theme-songket {
+  --bg: 232 240 236; /* #E8F0EC */
+  --surface: 250 252 250; /* #FAFCFA */
+  --surface-alt: 220 232 226; /* #DCE8E2 */
+  --border: 179 198 193; /* #B3C6C1 */
+  --border-strong: 108 138 135; /* #6C8A87 */
+  --text: 10 50 54; /* #0A3236 */
+  --text-muted: 60 91 93; /* #3C5B5D */
+  --text-subtle: 69 100 102; /* #456466 */
+  --primary: 11 74 80; /* #0B4A50 */
+  --primary-hover: 15 100 108; /* #0F646C */
+  --primary-active: 8 57 62; /* #08393E */
+  --primary-subtle: 213 229 224; /* #D5E5E0 */
+}
+
+.theme-neon {
+  --bg: 14 23 48; /* #0E1730 */
+  --surface: 22 33 63; /* #16213F */
+  --surface-alt: 27 42 76; /* #1B2A4C */
+  --border: 51 65 95; /* #33415F */
+  --border-strong: 115 134 181; /* #7386B5 */
+  --text: 243 238 230; /* #F3EEE6 */
+  --text-muted: 185 192 212; /* #B9C0D4 */
+  --text-subtle: 165 174 198; /* #A5AEC6 */
+  --primary: 255 90 60; /* #FF5A3C */
+  --primary-hover: 255 122 96; /* #FF7A60 */
+  --primary-active: 240 74 44; /* #F04A2C */
+  --primary-subtle: 46 35 56; /* #2E2338 */
+  --on-primary: 28 10 10; /* #1C0A0A */
+  --success: 140 203 163; /* #8CCBA3 */
+  --success-subtle: 29 46 36; /* #1D2E24 */
+  --warning: 230 190 110; /* #E6BE6E */
+  --warning-subtle: 51 40 15; /* #33280F */
+  --danger: 242 161 154; /* #F2A19A */
+  --danger-subtle: 58 27 24; /* #3A1B18 */
+  --info: 156 199 230; /* #9CC7E6 */
+  --info-subtle: 24 42 56; /* #182A38 */
+}

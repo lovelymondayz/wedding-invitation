@@ -2,6 +2,7 @@ import { TemplateComponent } from './types';
 import { TemplateA_Classic } from './TemplateA_Classic';
 import { TemplateB_GenZ } from './TemplateB_GenZ';
 import { TemplateC_DarkLuxe } from './TemplateC_DarkLuxe';
+import { staticTheme } from './TemplateFrame';
 
 export interface TemplateDefinition {
   id: number;
@@ -25,6 +26,8 @@ export type Extra = (typeof EXTRA_SECTIONS)[number];
  * 1. Create TemplateX_Name.tsx in this folder
  * 2. Import it above
  * 3. Add an entry below with a unique ID, a theme class and the extra sections it shows
+ *
+ * A static page in public/themes needs no component of its own: use staticTheme(folder, theme). See README.md.
  */
 export const TEMPLATES: Record<number, TemplateDefinition> = {
   1: {
@@ -50,6 +53,38 @@ export const TEMPLATES: Record<number, TemplateDefinition> = {
     theme: 'theme-luxe',
     extras: [],
     component: TemplateC_DarkLuxe,
+  },
+  4: {
+    id: 4,
+    name: 'Pop-Up Book',
+    description: 'A paper pop-up book in 3D. Its pages turn as guests scroll through your story',
+    theme: 'theme-popup',
+    extras: ['Gift account details', 'Love story', 'Event schedule', 'Map and directions'],
+    component: staticTheme('popup', 'theme-popup'),
+  },
+  5: {
+    id: 5,
+    name: 'Window Box',
+    description: 'Two 3D vinyl figures in Minangkabau wedding dress, in a bright yellow toy box',
+    theme: 'theme-windowbox',
+    extras: ['Gift account details', 'Love story', 'Event schedule', 'Map and directions'],
+    component: staticTheme('windowbox', 'theme-windowbox'),
+  },
+  6: {
+    id: 6,
+    name: 'Songket Weave',
+    description: 'Minangkabau songket in teal and gold, with your names woven into the cloth as a code',
+    theme: 'theme-songket',
+    extras: ['Gift account details', 'Love story', 'Event schedule', 'Map and directions'],
+    component: staticTheme('songket', 'theme-songket'),
+  },
+  7: {
+    id: 7,
+    name: 'Neon House',
+    description: 'A night street with a Minangkabau house and the two of you drawn in red neon',
+    theme: 'theme-neon',
+    extras: ['Gift account details', 'Love story', 'Event schedule', 'Map and directions'],
+    component: staticTheme('neon', 'theme-neon'),
   },
 };
 

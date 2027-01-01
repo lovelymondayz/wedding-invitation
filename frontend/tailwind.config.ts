@@ -49,6 +49,10 @@ const config: Config = {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        // Only for the cards of the static themes in the picker.
+        popup: ['"Young Serif"', 'Georgia', 'serif'],
+        songket: ['Handjet', 'Inter', 'sans-serif'],
+        neon: ['"Tilt Neon"', 'Inter', 'sans-serif'],
       },
       fontSize: {
         // Display sizes for names and page headlines. Fluid, so long names wrap instead of overflowing.
