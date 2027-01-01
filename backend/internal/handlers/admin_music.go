@@ -39,9 +39,17 @@ func AdminCreateMusicHandler(c *gin.Context) {
 		return
 	}
 
-	// Auto-detect source from URL if not provided
-	if req.Source == "" {
-		req.Source = detectMusicSource(req.URL)
+	req.URL = strings.TrimSpace(req.URL)
+	if err := checkMusicLink(req.URL); err != nil {
+		utils.ErrorWithCode(c, 400, "VALIDATION_ERROR", "The link "+err.Error())
+		return
+	}
+	// A provider's player only gets links of that provider.
+	if detected := musicSource(req.URL); req.Source == "" {
+		req.Source = detected
+	} else if req.Source != "direct" && req.Source != detected {
+		utils.ErrorWithCode(c, 400, "VALIDATION_ERROR", "The link does not belong to "+req.Source)
+		return
 	}
 
 	var track models.MusicTrack
@@ -109,21 +117,4 @@ func AdminDeleteMusicHandler(c *gin.Context) {
 	}
 
 	utils.JSON(c, 200, gin.H{"message": "Music track deleted"})
-}
-
-// detectMusicSource auto-detects the music source from a URL
-func detectMusicSource(url string) string {
-	if strings.Contains(url, "spotify.com") || strings.Contains(url, "open.spotify.com") {
-		return "spotify"
-	}
-	if strings.Contains(url, "youtube.com") || strings.Contains(url, "youtu.be") {
-		return "youtube"
-	}
-	if strings.Contains(url, "soundcloud.com") {
-		return "soundcloud"
-	}
-	if strings.Contains(url, "vimeo.com") {
-		return "vimeo"
-	}
-	return "direct"
 }

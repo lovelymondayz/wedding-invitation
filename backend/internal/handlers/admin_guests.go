@@ -75,6 +75,22 @@ func UpdateCoupleHandler(c *gin.Context) {
 		"video_type": true, "is_published": true, "template_id": true,
 	}
 
+	for field, rule := range coupleLinks {
+		value, sent := updates[field]
+		if !sent {
+			continue
+		}
+		link, _ := value.(string)
+		link = strings.TrimSpace(link)
+		if link != "" {
+			if err := rule.check(link); err != nil {
+				utils.ErrorWithCode(c, 400, "VALIDATION_ERROR", rule.label+" "+err.Error())
+				return
+			}
+		}
+		updates[field] = link
+	}
+
 	setParts := []string{}
 	args := []interface{}{}
 	argIdx := 2 // $1 is for WHERE id=$1
