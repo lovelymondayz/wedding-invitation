@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"context"
+	"errors"
+	"log"
 	"time"
 
 	"wedding-api/internal/database"
@@ -10,6 +12,7 @@ import (
 	"wedding-api/internal/utils"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgconn"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -139,7 +142,6 @@ func CreateCoupleHandler(c *gin.Context) {
 	}
 
 	ctx := context.Background()
-	db := database.GetDB()
 
 	slug := utils.Slugify(req.GroomName) + "-" + utils.Slugify(req.BrideName) + "-" + uuidShort()
 
@@ -149,21 +151,44 @@ func CreateCoupleHandler(c *gin.Context) {
 		return
 	}
 
+	// Both or neither: a couple without a login could never be edited.
+	tx, err := database.GetDB().Begin(ctx)
+	if err != nil {
+		utils.Error(c, 500, "Failed to create couple")
+		return
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
 	var coupleID string
-	err = db.QueryRow(ctx, `INSERT INTO couples (slug, groom_name, bride_name, wedding_date, wedding_time, venue_name, venue_address, template_id, is_published) VALUES ($1, $2, $3, $4, NULLIF($5, '')::time, $6, $7, $8, true) RETURNING id`,
+	err = tx.QueryRow(ctx, `INSERT INTO couples (slug, groom_name, bride_name, wedding_date, wedding_time, venue_name, venue_address, template_id, is_published) VALUES ($1, $2, $3, $4, NULLIF($5, '')::time, $6, $7, $8, true) RETURNING id`,
 		slug, req.GroomName, req.BrideName, req.WeddingDate, req.WeddingTime, req.VenueName, req.VenueAddress, req.TemplateID,
 	).Scan(&coupleID)
+	if isDuplicate(err) {
+		utils.ErrorWithCode(c, 409, "COUPLE_EXISTS", "An invitation with these two names was already created today. Add a last name and try again.")
+		return
+	}
 	if err != nil {
-		utils.Error(c, 500, "Failed to create couple: "+err.Error())
+		log.Printf("Create couple: %v", err)
+		utils.Error(c, 500, "Failed to create couple")
 		return
 	}
 
 	var adminID int
-	err = db.QueryRow(ctx, `INSERT INTO admins (username, password_hash, couple_id) VALUES ($1, $2, $3) RETURNING id`,
+	err = tx.QueryRow(ctx, `INSERT INTO admins (username, password_hash, couple_id) VALUES ($1, $2, $3) RETURNING id`,
 		req.Username, string(hash), coupleID,
 	).Scan(&adminID)
+	if isDuplicate(err) {
+		utils.ErrorWithCode(c, 409, "USERNAME_TAKEN", "That username is taken. Choose another one.")
+		return
+	}
 	if err != nil {
-		utils.Error(c, 500, "Failed to create admin: "+err.Error())
+		log.Printf("Create couple login: %v", err)
+		utils.Error(c, 500, "Failed to create couple")
+		return
+	}
+	if err := tx.Commit(ctx); err != nil {
+		log.Printf("Create couple: %v", err)
+		utils.Error(c, 500, "Failed to create couple")
 		return
 	}
 
@@ -294,4 +319,9 @@ func CSRFTokenHandler(c *gin.Context) {
 
 func uuidShort() string {
 	return utils.Slugify(time.Now().Format("20060102150405"))[:8]
+}
+
+func isDuplicate(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "23505"
 }
