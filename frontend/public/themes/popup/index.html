@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Wedding invitation</title>
+<link rel="stylesheet" href="../_shared/base.css">
+<style>
+@font-face{font-family:'Young Serif';font-weight:400;font-display:swap;src:url(fonts/YoungSerif-400-normal-latin.woff2) format('woff2')}
+@font-face{font-family:'Andika';font-weight:400;font-display:swap;src:url(fonts/Andika-400-normal-latin.woff2) format('woff2')}
+@font-face{font-family:'Andika';font-weight:700;font-display:swap;src:url(fonts/Andika-700-normal-latin.woff2) format('woff2')}
+
+:root{
+  /* paper */
+  --table:#CFE4F3; --table-lit:#DDEDF8; --sheet:#FFFDFB; --pink-card:#F9D3DE; --rule:#E9CAD4;
+  /* ink */
+  --ink:#2B3661; --muted:#56608A; --rose:#AE2F59;
+  /* 4px scale */
+  --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.25rem; --s6:1.5rem; --s8:2rem; --s12:3rem; --s16:4rem;
+  --display:'Young Serif',Georgia,serif;
+  --body:'Andika',system-ui,sans-serif;
+  --stage-h:54vh; --stage-h:54svh;
+  --page-h:46vh; --page-h:46svh;
+  --f-bg:#fff; --f-ink:var(--ink); --f-line:#8a7f9a; --f-accent:var(--rose); --f-error:#a3241c; --f-done:#1f5f3c; --f-radius:.75rem;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--sheet);color:var(--ink);font:400 1rem/1.6 var(--body);-webkit-font-smoothing:antialiased}
+
+/* The table. Daylight falls through a window as two flat panes. */
+#stage{
+  position:sticky;top:0;z-index:2;height:var(--stage-h);overflow:hidden;
+  background:linear-gradient(112deg,var(--table) 0 20%,var(--table-lit) 20% 44%,var(--table) 44% 48%,var(--table-lit) 48% 72%,var(--table) 72%);
+  box-shadow:0 1px 0 #fff,0 6px 14px rgba(43,54,97,.16);
+}
+#scene,#flat{position:absolute;inset:0;width:100%;height:100%;display:block}
+#scene{opacity:0;touch-action:pan-y;transition:opacity 200ms ease-out}
+#flat{transition:opacity 200ms ease-out}
+#flat g.spread{display:none}
+#flat g.spread.on{display:block}
+#flat .fold{filter:drop-shadow(0 1.5px 1.5px rgba(43,54,97,.28))}
+#flat .fold path{stroke:rgba(43,54,97,.14);stroke-width:.5}
+.webgl #scene{opacity:1;cursor:grab}
+.webgl #scene.held{cursor:grabbing}
+.webgl #flat{opacity:0;visibility:hidden}
+
+/* The printed sheet, sliding under the table card. Phone first. The book stays for the story and the invitation;
+   photos, reply and gifts follow on plain paper. */
+.sheet{position:relative;z-index:1}
+.chapters{display:contents}
+.book section{min-height:72vh;min-height:72svh;padding:var(--s6) var(--s5) var(--s8)}
+.book .hero{text-align:center}
+.book .details{min-height:var(--page-h)}
+.copy{width:100%;max-width:34rem;margin:0 auto}
+
+.kicker{color:var(--muted);font-size:.9375rem;line-height:1.4}
+h1,h2,.year,.big{font-family:var(--display);font-weight:400}
+h1{font-size:clamp(1.75rem,min(calc((100vw - 40px)/(var(--fit)*.58)),14.5vw),5.25rem);line-height:1.05;margin:var(--s2) 0 var(--s3);color:var(--rose);
+   text-shadow:1px 1px 0 var(--sheet),3px 3px 0 var(--pink-card)}
+.sub{font-size:1.25rem;line-height:1.4}
+.quote{margin-top:var(--s2);color:var(--muted)}
+.cue{margin-top:var(--s5);color:var(--muted);font-size:.9375rem}
+
+/* chapter label: the pull-tab at the edge of the sheet */
+.tab{display:inline-block;margin-left:calc(var(--s5) * -1);padding:.375rem var(--s5) .375rem var(--s5);
+     background:var(--pink-card);border-radius:0 999px 999px 0;color:var(--ink);font-weight:700;font-size:.9375rem;line-height:1.35}
+h2{font-size:clamp(2rem,8.5vw,2.75rem);line-height:1.12;margin:var(--s4) 0 var(--s2)}
+.year{font-size:clamp(1.5rem,6vw,2rem);line-height:1.2;color:var(--rose)}
+.story{max-width:60ch;font-size:1.0625rem;line-height:1.65}
+
+.names-sm{color:var(--rose);margin-top:var(--s2)}
+.facts{margin-top:var(--s5);border-top:1px solid var(--rule)}
+.fact{display:grid;grid-template-columns:5.25rem 1fr;gap:0 var(--s3);padding:var(--s4) 0;border-bottom:1px solid var(--rule)}
+.fact .label{grid-row:span 2;color:var(--muted);font-weight:700;font-size:.9375rem;line-height:1.6rem}
+.fact .big{font-size:1.3125rem;line-height:1.6rem}
+.fact .small{grid-column:2;color:var(--muted);font-size:.9375rem;line-height:1.5;margin-top:.25rem}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.5rem var(--s6);border:0;border-radius:999px;background:var(--rose);color:#fff;font-weight:700;font-size:1rem;line-height:1.3;text-decoration:none;cursor:pointer;transition:background-color 120ms ease-out}
+.btn:hover{background:#8f2448}
+.btn.ghost{background:var(--pink-card);color:var(--ink)}
+.btn.ghost:hover{background:#f4bccb}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.cd{display:grid;grid-template-columns:repeat(4,1fr);margin-top:var(--s5);background:var(--pink-card);border-radius:.75rem}
+.cd div{padding:var(--s3) .25rem;text-align:center}
+.cd div+div{border-left:1px dashed var(--sheet)}
+.cd b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(1.625rem,7.5vw,2.25rem);line-height:1.15;color:#96234a}
+.cd span{font-size:.9375rem}
+.cd-today{margin-top:var(--s5);font-family:var(--display);font-size:1.625rem;color:var(--rose)}
+
+/* loose sheets after the book */
+.loose section{position:relative;z-index:1;padding:var(--s16) var(--s5)}
+.loose section:nth-child(even){background:#EEF5FB}
+.loose .copy{max-width:64rem}
+.loose h2{margin:0 0 var(--s6);color:var(--rose)}
+.loose .two{display:grid;gap:var(--s8)}
+.loose .lead{margin:calc(var(--s3) * -1) 0 var(--s6);font-size:1.125rem}
+.loose .form{max-width:none;background:var(--sheet);border:1px solid var(--rule);border-radius:1rem;padding:var(--s6) var(--s5)}
+.photos button{background:#fff;padding:8px 8px 24px;box-shadow:0 1px 4px rgba(43,54,97,.28)}
+.photos p{color:var(--muted)}
+.wishlist{border-top:1px solid var(--rule)}
+.wishlist li{padding:var(--s4) 0;border-bottom:1px solid var(--rule)}
+.wishlist p:first-child{font-size:1.125rem}
+.wishlist p+p{color:var(--muted);font-size:.9375rem}
+.wishlist b{color:var(--ink)}
+.gift{background:var(--sheet);border:1px solid var(--rule);border-radius:1rem;padding:var(--s2) var(--s5) var(--s5)}
+.gift+.gift{margin-top:var(--s5)}
+.gift .fact{grid-template-columns:1fr;border-bottom:0;padding:var(--s2) 0 0}
+.gift img{width:220px;margin:var(--s4) 0 0}
+.gift .btn{margin-top:var(--s4)}
+.thanks-title{font-family:var(--display);font-size:2rem;color:var(--rose)}
+.end{text-align:center}
+@media (min-width:800px){
+  .loose .two{grid-template-columns:1fr 1fr;gap:var(--s16);align-items:start}
+}
+
+/* tablet upright: the same order, larger print */
+@media (min-width:600px){
+  .book section{padding:var(--s12) var(--s12) var(--s12)}
+  .tab{margin-left:0;border-radius:999px}
+  .story{font-size:1.1875rem}
+  .kicker,.cue,.fact .label,.fact .small{font-size:1.0625rem}
+  .sub{font-size:1.5rem}
+  .fact{grid-template-columns:8rem 1fr}
+  .fact .big{font-size:1.625rem;line-height:2rem}
+  .fact .label{line-height:2rem}
+}
+
+/* wide screens and phones on their side: sheet on the left, book on the right */
+@media (min-width:600px) and (min-aspect-ratio:1/1){
+  :root{--page-h:100vh;--page-h:100svh}
+  .book{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  #stage{grid-column:2;grid-row:1;height:100vh;height:100svh;box-shadow:-1px 0 0 #fff,-6px 0 14px rgba(43,54,97,.16)}
+  .sheet{grid-column:1;grid-row:1}
+  .book section{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:var(--s8) clamp(1.5rem,4.5vw,5rem)}
+  .book .hero{text-align:left}
+  .copy{margin:0}
+  h1{font-size:clamp(1.75rem,min(calc(31vw/(var(--word)*.58)),8.6vw),8rem);line-height:.98;margin:var(--s4) 0 var(--s6)}
+  h1 .a{display:block}
+  .tab{margin-left:calc(clamp(1.5rem,4.5vw,5rem) * -1);padding-left:clamp(1.5rem,4.5vw,5rem);border-radius:0 999px 999px 0}
+  h2{font-size:clamp(2rem,4.2vw,3.75rem)}
+  .year{font-size:clamp(1.5rem,2.6vw,2.25rem)}
+  .fact{grid-template-columns:6rem 1fr}
+}
+@media (min-width:600px) and (min-aspect-ratio:1/1) and (max-height:520px){
+  .story{font-size:1rem;line-height:1.55}
+  h1{margin:var(--s2) 0}
+  .fact{padding:var(--s3) 0}
+  .fact .big{font-size:1.25rem}
+}
+@media (prefers-reduced-motion:reduce){#scene,#flat{transition:none}}
+@media print{#stage{display:none}.book section{min-height:0}}
+</style>
+</head>
+<body>
+<main>
+<div class="book">
+  <div id="stage" aria-hidden="true">
+    <svg id="flat" viewBox="-172 -172 344 232" preserveAspectRatio="xMidYMid meet"></svg>
+    <canvas id="scene"></canvas>
+  </div>
+
+  <div class="sheet">
+    <section class="hero" id="hero">
+      <div class="copy">
+        <p class="kicker">You are invited to the wedding of</p>
+        <h1><span class="a" data-text="groom"></span> <span class="amp">&amp;</span> <span data-text="bride"></span></h1>
+        <p class="sub" data-show="date" data-text="date"></p>
+        <p class="quote" data-show="quote" data-text="quote"></p>
+        <p class="cue" data-show="story">Scroll to see how it began <span aria-hidden="true">↓</span></p>
+      </div>
+    </section>
+
+    <div class="chapters" data-list="story"><template>
+      <section>
+        <div class="copy">
+          <span class="tab">Chapter <span data-text="no"></span></span>
+          <h2 data-text="title"></h2>
+          <p class="year" data-text="year"></p>
+          <p class="story" data-show="text" data-text="text"></p>
+        </div>
+      </section>
+    </template></div>
+
+    <section class="details" id="details">
+      <div class="copy">
+        <p class="kicker">We invite you to celebrate the wedding of</p>
+        <h2 class="names-sm" data-text="names"></h2>
+        <div data-show="countdownTo">
+          <div class="cd" data-count-run><div><b data-count="days"></b><span>days</span></div><div><b data-count="hours"></b><span>hours</span></div><div><b data-count="minutes"></b><span>min</span></div><div><b data-count="seconds"></b><span>sec</span></div></div>
+          <p class="cd-today" data-count-today>Today is the day!</p>
+        </div>
+        <div class="facts" data-show="hasDetails">
+          <div class="fact" data-show="dateLong"><span class="label">Date</span><span class="big" data-text="dateLong"></span></div>
+          <div data-list="times"><template><div class="fact"><span class="label" data-text="time"></span><span class="big" data-text="label"></span><span class="small" data-show="note" data-text="note"></span></div></template></div>
+          <div class="fact" data-show="dressCode"><span class="label">Dress code</span><span class="big" data-text="dressCode"></span></div>
+          <div class="fact" data-show="hasPlace"><span class="label">Venue</span><span class="big" data-show="venue" data-text="venue"></span><span class="small" data-show="address" data-text="address"></span></div>
+        </div>
+        <iframe class="map-frame" data-src="mapEmbed" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy" title="Map of the venue"></iframe>
+        <div class="map-links"><a class="btn" data-href="mapUrl" target="_blank" rel="noopener noreferrer">Open map</a><a class="btn ghost" data-href="directionsUrl" target="_blank" rel="noopener noreferrer">Directions</a></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="loose">
+  <section data-show="gallery">
+    <div class="copy">
+      <h2>Our moments</h2>
+      <ul class="photos" data-list="gallery"><template><li><button type="button" data-photo data-label="alt"><img data-src="url" alt="" loading="lazy"></button><p data-show="caption" data-text="caption"></p></li></template></ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="copy two">
+      <div><h2>Will you join us?</h2><p class="lead">Please let us know if you can come.</p></div>
+      <div data-form="rsvp"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="copy two">
+      <div>
+        <h2>Wedding wishes</h2>
+        <ul class="wishlist" data-show="wishes" data-list="wishes"><template><li><p data-text="message"></p><p><b data-text="name"></b> · <span data-text="date"></span></p></li></template></ul>
+      </div>
+      <div data-form="wish"></div>
+    </div>
+  </section>
+
+  <section data-show="gifts">
+    <div class="copy two">
+      <div><h2>Wedding gift</h2><p class="lead">Your presence is the most precious gift to us. If you wish to send something, we would be grateful for your kindness.</p></div>
+      <div data-list="gifts"><template>
+        <div class="gift">
+          <div class="fact" data-show="bank"><span class="label">Bank or wallet</span><span class="big" data-text="bank"></span></div>
+          <div class="fact" data-show="holder"><span class="label">Account name</span><span class="big" data-text="holder"></span></div>
+          <div class="fact" data-show="number"><span class="label">Account number</span><span class="big" data-text="number"></span></div>
+          <img data-src="qris" data-alt="qrisAlt">
+          <div data-show="number"><button class="btn" type="button" data-copy="number" data-label="copyLabel">Copy number</button></div>
+        </div>
+      </template></div>
+    </div>
+  </section>
+
+  <section class="end"><div class="copy"><h2 data-text="names"></h2><p>We can't wait to celebrate with you!</p></div></section>
+</div>
+</main>
+
+<script type="module">
+import { start, loadThree } from '../_shared/invitation.js';
+
+/* =====================================================================
+   1. THE ARTWORK (fixed drawings, never couple data)
+   Every card is a path in hundredths of a page unit, y up, x = 0 on the
+   fold. The 3D book and the flat drawing both read this one list.
+   piece = [colour, path, layer]   fold = {z, p:[pieces]}   page = [pieces]
+   ===================================================================== */
+var ART = (function () {
+  var C = {
+    white:'#FFFDFB', sky:'#BBDAF0', pale:'#DCECF7', blue:'#86B5DC', deep:'#4A78B0', navy:'#2F3C6B', navy2:'#25305A',
+    blush:'#FBE1E8', pink:'#F6BFCF', rose:'#EA87A6', wine:'#B93C66',
+    mint:'#CFE5D3', leaf:'#A3CBB0', fern:'#6BA386', butter:'#F8DF9C', sand:'#FBEFD2',
+    skin:'#F4CBB0', hairHer:'#7A4733', hairHim:'#3B2D2F', bark:'#B98F7C'
+  };
+  var n = function (v) { return Math.round(v * 100) / 100; };
+  function E(x, y, rx, ry) {
+    ry = ry || rx; var k = 0.5523, a = rx * k, b = ry * k;
+    return 'M' + [n(x - rx), n(y)] + 'C' + [n(x - rx), n(y + b), n(x - a), n(y + ry), n(x), n(y + ry)] +
+      'C' + [n(x + a), n(y + ry), n(x + rx), n(y + b), n(x + rx), n(y)] + 'C' + [n(x + rx), n(y - b), n(x + a), n(y - ry), n(x), n(y - ry)] +
+      'C' + [n(x - a), n(y - ry), n(x - rx), n(y - b), n(x - rx), n(y)] + 'Z';
+  }
+  function R(x, y, w, h) { return 'M' + [x, y] + 'L' + [x, y + h] + 'L' + [x + w, y + h] + 'L' + [x + w, y] + 'Z'; }
+  function limb(x1, y1, x2, y2, w) {
+    var a = Math.atan2(y2 - y1, x2 - x1), s = Math.sin(a) * w / 2, c = Math.cos(a) * w / 2;
+    return 'M' + [n(x1 - s), n(y1 + c)] + 'L' + [n(x2 - s), n(y2 + c)] +
+      'C' + [n(x2 - s + c), n(y2 + c + s), n(x2 + s + c), n(y2 - c + s), n(x2 + s), n(y2 - c)] + 'L' + [n(x1 + s), n(y1 - c)] +
+      'C' + [n(x1 + s - c), n(y1 - c - s), n(x1 - s - c), n(y1 + c - s), n(x1 - s), n(y1 + c)] + 'Z';
+  }
+  function T(d, x, y, s, m) {           // move, scale, mirror
+    var i = 0; m = m || 1;
+    return d.replace(/-?\d*\.?\d+/g, function (v) { return (i++ % 2) ? n(+v * s + y) : n(+v * s * m + x); }).replace(/(\d)-/g, '$1 -');
+  }
+  function put(list, x, y, s, m, l) { return list.map(function (p) { return [p[0], T(p[1], x, y, s, m), p[2] + (l || 0)]; }); }
+  function arch(w, h, sp) {             // standing panel with a round top, sp = height of the straight side
+    var k = 0.5523, r = h - sp;
+    return 'M' + [-w, 0] + 'L' + [-w, sp] + 'C' + [-w, n(sp + r * k), n(-w * k), h, 0, h] + 'C' + [n(w * k), h, w, n(sp + r * k), w, sp] + 'L' + [w, 0] + 'Z';
+  }
+  function cloud(x, y, s) { return E(x - 15 * s, y, 11 * s, 8 * s) + E(x, y + 5 * s, 14 * s, 12 * s) + E(x + 16 * s, y, 12 * s, 9 * s) + E(x, y - 2 * s, 24 * s, 7 * s); }
+  function leaf(x, y, len, deg, w) {
+    var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), h = len / 2, v = w || len * 0.42;
+    function P(u, t) { return [n(x + u * c - t * s), n(y + u * s + t * c)]; }
+    return 'M' + P(0, 0) + 'Q' + P(h, v) + ' ' + P(len, 0) + 'Q' + P(h, -v) + ' ' + P(0, 0) + 'Z';
+  }
+  function flower(x, y, r, col, l, core) {
+    var d = ''; for (var i = 0; i < 5; i++) { var a = Math.PI * (0.5 + i * 0.4); d += E(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.48); }
+    return [[col, d, l], [core || C.butter, E(x, y, r * 0.34), l + 1]];
+  }
+  function tulip(x, y, h, col, l) {
+    return [[C.fern, R(x - 0.9, y, 1.8, h) + leaf(x, y, h * 0.8, 62) + leaf(x, y, h * 0.7, 122), l],
+      [col, 'M' + [x - 5, y + h + 9] + 'C' + [x - 7, y + h - 4, x + 7, y + h - 4, x + 5, y + h + 9] + 'L' + [x + 2.4, y + h + 5] + 'L' + [x, y + h + 10] + 'L' + [x - 2.4, y + h + 5] + 'Z', l + 1]];
+  }
+  function tree(x, y, h, r, col, col2, l) {
+    return [[C.bark, R(x - 3, y, 6, h), l],
+      [col, E(x - r * 0.55, y + h, r * 0.72) + E(x + r * 0.55, y + h, r * 0.72) + E(x, y + h + r * 0.45, r * 0.86), l + 1],
+      [col2, E(x - r * 0.45, y + h + r * 0.12, r * 0.34) + E(x + r * 0.3, y + h + r * 0.62, r * 0.38) + E(x + r * 0.62, y + h - r * 0.08, r * 0.26), l + 2]];
+  }
+  var HEART = 'M0,-9C-14,2 -10,11 -4.5,10C-1.5,9.6 0,7 0,5.5C0,7 1.5,9.6 4.5,10C10,11 14,2 0,-9Z';
+  function heart(x, y, s, col, l) { return [[col, T(HEART, x, y, s), l]]; }
+
+  /* ---- the couple, 100 high, feet at 0,0. Her partner stands at +x, his at -x. ---- */
+  var FACE = [[C.hairHim, 'M-6.4,83.6Q-4.1,79.4 -1.8,83.6Q-4.1,81.6 -6.4,83.6ZM1.8,83.6Q4.1,79.4 6.4,83.6Q4.1,81.6 1.8,83.6Z', 3],
+    [C.rose, E(-6.6, 79, 2, 1.4) + E(6.6, 79, 2, 1.4), 3], [C.wine, 'M-2.4,78Q0,74.6 2.4,78Q0,76.6 -2.4,78Z', 3]];
+  function her(o) {
+    var g = o.gown, p = [];
+    if (g) p.push([C.blush, 'M-12,92C-24,66 -31,30 -35,1L31,1C27,30 20,66 12,92Z', 0]);
+    p.push([C.hairHer, 'M-12.5,86C-15,70 -14,56 -10,52L10,52C14,56 15,70 12.5,86C12,99 -12,99 -12.5,86Z', 1]);
+    if (!g) p.push([C.skin, limb(-5, 24, -5, 4, 4.6) + limb(5, 24, 5, 4, 4.6), 1], [C.wine, E(-6, 2, 5, 2.6) + E(6, 2, 5, 2.6), 2]);
+    p.push([g ? C.white : C.rose, g ? 'M-8,58C-10,38 -20,14 -26,0L26,0C20,14 10,38 8,58L10,71C5,74 -5,74 -10,71Z' : 'M-7.5,56C-10,42 -17,30 -19,20L19,20C17,30 10,42 7.5,56L10,71C5,74 -5,74 -10,71Z', 2]);
+    if (g) p.push([C.pink, 'M-26,0C-25,2.4 -24,5 -23,7C-10,3.6 10,3.6 23,7C24,5 25,2.4 26,0Z', 3]);
+    p.push([g ? C.rose : C.white, 'M-7.8,54L-7.8,59C-3,57.4 3,57.4 7.8,59L7.8,54C3,52.4 -3,52.4 -7.8,54Z', 3]);
+    p.push([g ? C.white : C.rose, o.wave ? limb(9, 68, 20, 79, 6) : limb(9, 68, 15.5, 53, 6), 4]);
+    p.push([C.skin, o.wave ? limb(20, 79, 23, 90, 4.6) : limb(15.5, 53, 18.6, 45, 4.6), 3]);
+    p.push([g ? C.white : C.rose, limb(-9, 68, -14, 54, 6), 4], [C.skin, g ? limb(-14, 54, -8, 47, 4.6) : limb(-14, 54, -15, 44, 4.6), 3]);
+    p.push([C.skin, R(-2.6, 69, 5.2, 7) + E(0, 84, 10.4, 11.2), 2.5]);
+    p.push([C.hairHer, 'M-11.6,82C-13.5,98 -2,101 1,99C12,99.6 13.6,92 11.6,82C9.5,90 4,93 -1,92.6C-6,92 -10,89 -11.6,82Z', 3]);
+    if (g) {
+      p.push([C.fern, leaf(-10, 49, 11, 160) + leaf(-10, 47, 11, 205) + leaf(-7, 45, 11, 270), 5]);
+      p.push([C.rose, E(-12, 50, 4) + E(-5, 50, 4), 6], [C.white, E(-8.5, 46, 4.2), 7], [C.butter, E(-8.5, 53.4, 3.2), 7]);
+      p.push([C.rose, E(-9, 93, 2.6) + E(0, 96.4, 2.8) + E(9, 93, 2.6), 4], [C.white, E(-4.6, 95.4, 2.4) + E(4.6, 95.4, 2.4), 5]);
+    }
+    return p.concat(FACE);
+  }
+  function him(o) {
+    var f = o.formal, coat = f ? C.navy : C.deep, p = [];
+    p.push([f ? C.navy2 : C.navy, 'M-10,2L-11,46L11,46L10,2L2,2L0,34L-2,2Z', 1], [C.hairHim, E(-6.6, 2, 6, 2.8) + E(6.6, 2, 6, 2.8), 2]);
+    p.push([C.skin, R(-3, 69, 6, 8) + E(-10.6, 84, 2.2, 3) + E(10.6, 84, 2.2, 3) + E(0, 84, 10.4, 11.4), 2.5]);
+    p.push([coat, 'M-13.5,40C-14.5,56 -15.5,66 -12,71C-6,74 6,74 12,71C15.5,66 14.5,56 13.5,40Z', 2]);
+    p.push([C.white, 'M-5,72.6L0,f0L5,72.6Z'.replace('f0', f ? '50' : '60'), 3]);
+    if (f) p.push([C.rose, 'M0,69L-6,72.6L-6,65.4ZM0,69L6,72.6L6,65.4Z', 4], [C.rose, E(8.6, 63, 2.3), 5]);
+    p.push([coat, o.wave ? limb(-12, 67.5, -22, 79, 6.6) : limb(-12, 67.5, -16.4, 53, 6.6), 4], [C.skin, o.wave ? limb(-22, 79, -24, 90, 4.8) : limb(-16.4, 53, -19.4, 45, 4.8), 3]);
+    p.push([coat, limb(12, 67.5, 16, 48, 6.6), 4], [C.skin, limb(16, 48, 16.6, 42, 4.8), 3]);
+    p.push([C.hairHim, 'M-11.6,84C-14,97 -6,102 3,100C12,100 14,93 11.6,84C10.4,89 8,91 4,91.6C-2,92.6 -6,90.4 -9,91.6C-10.6,89 -11,87 -11.6,84Z', 3]);
+    return p.concat(FACE);
+  }
+  function bird(x, y, s, m, body, wing, l) {
+    return put([[C.butter, 'M15,9L24,7L15,4Z', 0],
+      [body, 'M-30,13C-22,11 -16,10 -12,5C-7,-6 9,-8 15,1C19,8 16,16 9,17C2,18 -2,12 -8,12C-16,13 -22,14 -30,13Z', 1],
+      [wing, 'M-20,8C-10,-4 2,-4 6,4C0,10 -8,10 -20,8Z', 2], [C.navy, E(10.4, 9.4, 1.5), 2]], x, y, s, m, l);
+  }
+  function ground(col, a, b, c, l) { return [[col, 'M-136,0L-136,' + a + 'C-96,' + (a + 14) + ' -52,' + b + ' 0,' + b + 'C52,' + b + ' 96,' + (c + 14) + ' 136,' + c + 'L136,0Z', l]]; }
+  function grass(xs, y, h, l) {
+    var d = ''; xs.forEach(function (x) { d += leaf(x, y, h, 90, h * 0.16) + leaf(x - 2, y, h * 0.8, 112, h * 0.14) + leaf(x + 2, y, h * 0.75, 66, h * 0.14); });
+    return [[C.fern, d, l]];
+  }
+  function flat() { return Array.prototype.concat.apply([], arguments); }
+
+  var PEN = (function () {              // a line of pennants
+    var out = [], rope = '', cols = [C.rose, C.white, C.deep, C.butter, C.wine], top = [], bot = [], i;
+    function y(x) { return 112 + 16 * (x / 96) * (x / 96); }
+    for (i = -96; i <= 96; i += 12) { top.push(i + ',' + n(y(i) + 0.9)); bot.unshift(i + ',' + n(y(i) - 0.9)); }
+    rope = 'M' + top.concat(bot).join('L') + 'Z';
+    for (i = 0; i < 10; i++) { var x = -85.5 + 19 * i; out.push([cols[i % 5], 'M' + [x - 7, n(y(x - 7))] + 'L' + [x + 7, n(y(x + 7))] + 'L' + [x, n(y(x) - 19)] + 'Z', 4]); }
+    return out.concat([[C.navy, rope, 5]]);
+  })();
+
+  function blooms() {                   // flowers around the wedding arch
+    var out = [], cols = [C.rose, C.white, C.pink, C.butter, C.wine], i;
+    for (i = 0; i <= 14; i++) {
+      var a = Math.PI * i / 14, x = Math.cos(a) * 68, y = 78 + Math.sin(a) * 68;
+      out.push([C.fern, leaf(x, y, 17, a * 57.3 + 58) + leaf(x, y, 17, a * 57.3 - 58), 5]);
+      out = out.concat(flower(x, y, i % 2 ? 9 : 11, cols[i % 5], i % 2 ? 6 : 6.5, i % 5 === 3 ? C.rose : C.butter));
+    }
+    [-1, 1].forEach(function (s) { for (i = 0; i < 4; i++) out = out.concat([[C.fern, leaf(s * 68, 12 + i * 17, 15, 90 - s * 40), 5]], flower(s * 68, 14 + i * 17, 8, cols[(i + 1) % 5], i % 2 ? 7.5 : 7, C.butter)); });
+    return out;
+  }
+  function windows() {
+    var d = '', s = ''; [-94, -66, 66, 94].forEach(function (x) { d += T(arch(9, 34, 24), x, 44, 1); s += R(x - 12, 40, 24, 4); d += R(x - 9, 14, 18, 18); s += R(x - 12, 10, 24, 4); });
+    return [[C.blue, d, 2], [C.pink, s, 3]];
+  }
+  var RING = 'M-74,0L-74,78C-74,118.9 -40.9,152 0,152C40.9,152 74,118.9 74,78L74,0L62,0L62,78C62,112.2 34.2,140 0,140C-34.2,140 -62,112.2 -62,78L-62,0Z';
+
+  var S = [
+    { // title: two birds, two trees, one heart on the fold
+      page: [[C.mint, R(-140, -90, 280, 180), 0], [C.leaf, E(-84, -34, 40, 24) + E(88, -28, 38, 24), 1], [C.sand, E(0, -58, 52, 20), 1]],
+      folds: [
+        { z: -0.66, p: flat([[C.blue, arch(122, 160, 66), 0], [C.sky, arch(107, 145, 62), 2], [C.pale, arch(92, 130, 58), 4], [C.pink, E(0, 84, 36), 6], [C.blush, E(0, 84, 27), 8]],
+          [[C.white, cloud(-66, 72, 1) + cloud(70, 92, 0.86), 9]]) },
+        { z: -0.14, p: flat(ground(C.leaf, 16, 12, 16, 0), tree(-94, 10, 62, 26, C.pink, C.rose, 1), tree(94, 10, 62, 26, C.pink, C.rose, 1), tree(-58, 10, 38, 17, C.fern, C.leaf, 2), tree(58, 10, 38, 17, C.fern, C.leaf, 2)) },
+        { z: 0.38, p: flat(ground(C.fern, 12, 16, 12, 0), bird(-36, 23, 0.82, 1, C.deep, C.sky, 2), bird(36, 23, 0.82, -1, C.wine, C.pink, 2), heart(0, 45, 1.15, C.wine, 2),
+          tulip(-98, 8, 14, C.rose, 1), tulip(-82, 8, 20, C.white, 2), tulip(98, 8, 14, C.rose, 1), tulip(82, 8, 20, C.butter, 2), flower(-116, 14, 9, C.white, 2), flower(116, 14, 9, C.white, 2)) }]
+    },
+    { // each on their own page, one path between them
+      page: [[C.mint, R(-140, -90, 280, 180), 0], [C.sand, 'M-98,18C-60,-64 -30,-50 0,-34C32,-18 62,-56 98,18L82,18C56,-32 36,0 0,-14C-34,-28 -54,-34 -82,18Z', 1]],
+      folds: [
+        { z: -0.66, p: flat([[C.white, E(-84, 88, 36, 32) + E(-38, 120, 42, 38) + E(22, 126, 44, 34) + E(76, 96, 42, 34) + R(-118, 0, 236, 92), 0],
+          [C.sky, 'M-118,0L-118,62C-86,104 -52,80 -16,62C26,42 66,112 118,68L118,0Z', 2], [C.blue, 'M-118,0L-118,34C-70,66 -34,24 8,38C44,50 84,64 118,36L118,0Z', 4], [C.butter, E(34, 112, 15), 2]]) },
+        { z: -0.14, p: flat(ground(C.leaf, 14, 8, 14, 0), tree(-116, 10, 44, 18, C.fern, C.leaf, 1), tree(116, 10, 44, 18, C.fern, C.leaf, 1), tree(-26, 8, 26, 12, C.pink, C.rose, 1), tree(26, 8, 26, 12, C.pink, C.rose, 1),
+          put(her({ wave: 1 }), -76, 13, 1, 1, 4), put(him({ wave: 1 }), 76, 13, 1, 1, 4)) },
+        { z: 0.42, p: flat(ground(C.fern, 9, 4, 9, 0), grass([-112, -58, -20, 20, 60, 110], 5, 17, 1), flower(-88, 15, 8, C.white, 2), flower(-36, 11, 7, C.pink, 2, C.wine), flower(40, 11, 7, C.pink, 2, C.wine), flower(88, 15, 8, C.white, 2)) }]
+    },
+    { // together under the pennants
+      page: [[C.mint, R(-140, -90, 280, 180), 0], [C.blush, E(0, -22, 92, 48), 1], [C.white, E(0, -22, 82, 40), 2]],
+      folds: [
+        { z: -0.66, p: flat([[C.pink, arch(120, 158, 70), 0], [C.blush, arch(106, 144, 66), 2]], tree(-94, 0, 100, 29, C.fern, C.leaf, 3), tree(94, 0, 100, 29, C.fern, C.leaf, 3),
+          [[C.leaf, 'M-120,0L-120,24C-80,46 -40,22 0,26C40,22 80,46 120,24L120,0Z', 6]], PEN.map(function (p) { return [p[0], p[1], p[2] + 3]; })) },
+        { z: -0.1, p: flat(ground(C.leaf, 12, 8, 12, 0), put(her({}), -19, 9, 1, 1, 2), put(him({}), 19, 9, 1, 1, 2), tulip(-72, 8, 26, C.rose, 1), tulip(-86, 8, 19, C.white, 2), tulip(-58, 8, 17, C.butter, 2), tulip(72, 8, 26, C.rose, 1), tulip(86, 8, 19, C.white, 2), tulip(58, 8, 17, C.butter, 2)) },
+        { z: 0.44, p: flat(ground(C.fern, 12, 4, 12, 0), grass([-104, -48, 46, 102], 6, 16, 1), flower(-120, 15, 9, C.pink, 2, C.wine), flower(-76, 15, 9, C.white, 2), flower(76, 15, 9, C.white, 2), flower(120, 15, 9, C.pink, 2, C.wine)) }]
+    },
+    { // the walk: one path crosses every card
+      page: [[C.mint, R(-140, -90, 280, 180), 0], [C.sand, 'M-46,-90L46,-90L26,90L-26,90Z', 1]],
+      folds: [
+        { z: -0.66, p: flat([[C.sky, arch(122, 160, 70), 0], [C.pale, arch(108, 146, 66), 2], [C.butter, E(0, 92, 38), 4], [C.sand, E(0, 92, 28), 5], [C.white, cloud(-72, 112, 0.8) + cloud(74, 104, 0.95), 5],
+          [C.blue, 'M-122,0L-122,74C-88,98 -40,60 0,82C38,62 84,102 122,70L122,0Z', 6], [C.leaf, 'M-122,0L-122,44C-82,72 -36,58 0,64C40,58 82,40 122,56L122,0Z', 8],
+          [C.sand, 'M-3,63.6L3,63.6C14,48 -6,34 24,0L-24,0C-20,30 8,46 -3,63.6Z', 9]], tree(-88, 44, 20, 12, C.fern, C.mint, 9), tree(84, 40, 20, 12, C.fern, C.mint, 9), tree(-60, 46, 14, 9, C.pink, C.rose, 9)) },
+        { z: -0.14, p: flat(ground(C.fern, 34, 20, 30, 0), [[C.sand, 'M-20,19.8C-8,20 8,20 20,19.8L30,0L-30,0Z', 1]], put(her({}), -12.2, 14, 0.64, 1, 3), put(him({}), 12.2, 14, 0.64, 1, 3), tree(-92, 30, 36, 18, C.pink, C.rose, 1), tree(98, 28, 36, 18, C.pink, C.rose, 1)) },
+        { z: 0.42, p: flat([[C.leaf, 'M-136,0L-136,22C-96,30 -60,14 -36,3L-36,0ZM136,0L136,22C96,30 60,14 36,3L36,0Z', 0]], grass([-104, -72, 74, 106], 8, 17, 1), flower(-122, 22, 9, C.white, 2), flower(-88, 20, 9, C.rose, 2), flower(90, 20, 9, C.rose, 2), flower(122, 22, 9, C.white, 2)) }]
+    },
+    { // the wedding: under the arch
+      page: [[C.blush, R(-140, -90, 280, 180), 0], [C.pink, R(-34, -90, 68, 180), 1], [C.white, R(-28, -90, 56, 180), 2], [C.rose, E(-76, -40, 5, 3) + E(-96, -12, 5, 3) + E(-62, -66, 5, 3) + E(80, -44, 5, 3) + E(98, -8, 5, 3) + E(60, -70, 5, 3), 1]],
+      folds: [
+        { z: -0.66, p: flat([[C.sky, arch(118, 164, 74), 0], [C.pale, arch(104, 158, 70), 1], [C.blue, 'M-58,0L-58,78C-58,110 -32,136 0,136C32,136 58,110 58,78L58,0Z', 2], [C.sky, E(0, 76, 42), 3], [C.white, RING, 4]], blooms()) },
+        { z: -0.06, p: flat([[C.white, R(-64, 0, 128, 7), 0], [C.pink, R(-54, 7, 108, 4), 1]], put(her({ gown: 1 }), -19, 11, 0.96, 1, 2), put(him({ formal: 1 }), 19, 11, 0.96, 1, 2)) },
+        { z: 0.42, p: flat([[C.leaf, 'M-136,0L-136,18C-106,34 -72,20 -50,0ZM136,0L136,18C106,34 72,20 50,0Z', 0]], grass([-116, -70, 70, 116], 8, 20, 1), flower(-126, 20, 9, C.pink, 2, C.wine), flower(-102, 25, 11, C.rose, 3), flower(-82, 17, 9, C.white, 2), flower(126, 20, 9, C.pink, 2, C.wine), flower(102, 25, 11, C.rose, 3), flower(82, 17, 9, C.white, 2)) }]
+    },
+    { // the invitation: a hall with its doors open
+      page: [[C.mint, R(-140, -90, 280, 180), 0], [C.sand, 'M-56,-90L56,-90L24,90L-24,90Z', 1], [C.pink, 'M-26,-90L26,-90L14,90L-14,90Z', 2]],
+      folds: [
+        { z: -0.66, p: flat([[C.pale, E(-70, 104, 34, 26) + E(70, 104, 34, 26) + E(0, 126, 52, 34), 0], [C.white, R(-114, 0, 228, 96), 1], [C.wine, 'M-120,94L-120,101L120,101L120,94Z', 3], [C.pink, 'M-50,101L0,142L50,101Z', 4], [C.white, 'M-34,105L0,132L34,105Z', 5]],
+          heart(0, 115, 0.9, C.wine, 6), windows(), [[C.pink, arch(38, 88, 46), 2], [C.navy, arch(29, 76, 42), 3], [C.butter, arch(23, 68, 40), 4], [C.sand, arch(14, 54, 34), 5]]) },
+        { z: -0.06, p: flat([[C.white, R(-52, 0, 104, 5), 1], [C.pink, R(-42, 5, 84, 4), 2]], put(her({ gown: 1 }), -14.4, 9, 0.74, 1, 3), put(him({ formal: 1 }), 14.4, 9, 0.74, 1, 3), ground(C.leaf, 12, 2, 12, 0), [[C.deep, 'M-88,8L-90,24L-70,24L-72,8ZM88,8L90,24L70,24L72,8Z', 2]], tree(-80, 22, 26, 15, C.fern, C.leaf, 1), tree(80, 22, 26, 15, C.fern, C.leaf, 1)) },
+        { z: 0.42, p: flat([[C.fern, 'M-136,0L-136,22C-130,28 -122,28 -116,22C-110,28 -102,28 -96,22C-90,28 -82,28 -76,22C-70,27 -62,26 -58,18L-58,0ZM136,0L136,22C130,28 122,28 116,22C110,28 102,28 96,22C90,28 82,28 76,22C70,27 62,26 58,18L58,0Z', 0]],
+          flower(-124, 14, 8, C.white, 1), flower(-102, 17, 9, C.rose, 1), flower(-80, 13, 8, C.pink, 1, C.wine), flower(124, 14, 8, C.white, 1), flower(102, 17, 9, C.rose, 1), flower(80, 13, 8, C.pink, 1, C.wine)) }]
+    }
+  ];
+  /* a low verge at the front edge of every spread, open in the middle */
+  [[C.leaf, C.wine, C.white], [C.leaf, C.butter, C.pink], [C.leaf, C.white, C.rose], [C.fern, C.pink, C.butter], [C.leaf, C.white, C.wine], [C.leaf, C.pink, C.white]].forEach(function (v, i) {
+    var p = [[v[0], 'M-140,0L-140,8C-116,15 -84,10 -58,0ZM140,0L140,8C116,15 84,10 58,0Z', 0]].concat(grass([-130, -84 - i * 3, 78 + i * 3, 128], 3, 14, 1));
+    [-1, 1].forEach(function (s) { p = p.concat(flower(s * (112 + i), 12, 6.5, v[1], 2, v[1] === C.butter ? C.rose : C.butter), flower(s * (96 - i * 2), 9, 5, v[2], 2, v[2] === C.butter ? C.rose : C.butter)); });
+    S[i].folds.push({ z: 0.77, p: p });
+  });
+  return { spreads: S, C: C };
+})();
+
+/* =====================================================================
+   2. THE FLAT BOOK (shown until WebGL is ready, and whenever it is not)
+   ===================================================================== */
+var FLAT = (function () {
+  var C = ART.C, K = 0.42, svg = document.getElementById('flat'), cur = -1;
+  function paths(list) {
+    return list.slice().sort(function (a, b) { return a[2] - b[2]; }).map(function (p) { return '<path fill="' + p[0] + '" d="' + p[1] + '"/>'; }).join('');
+  }
+  svg.innerHTML = '<path d="M-156,-46L156,-46L164,50L-164,50Z" fill="' + C.wine + '" transform="translate(0,4)"/><path d="M-150,-44L150,-44L158,44L-158,44Z" fill="' + C.white + '"/>' +
+    ART.spreads.map(function (s) {
+      return '<g class="spread"><g transform="scale(1,' + -K + ')">' + paths(s.page) + '</g><path d="M-.5,-44L.5,-44L.5,44L-.5,44Z" fill="' + C.blue + '"/>' +
+        s.folds.map(function (f) { return '<g class="fold"><g transform="translate(0,' + (f.z * 100 * K).toFixed(1) + ') scale(1,-1)">' + paths(f.p) + '</g></g>'; }).join('') + '</g>';
+    }).join('');
+  var groups = svg.querySelectorAll('.spread');
+  return function (i) { if (i === cur) return; if (cur >= 0) groups[cur].classList.remove('on'); groups[i].classList.add('on'); cur = i; };
+})();
+
+/* =====================================================================
+   3. WHERE THE GUEST IS: 0 = title, then the chapters, last = the invitation
+   BOOK.pages names the spread for each section. Neighbours always differ,
+   so there is a page to turn between any two of them.
+   ===================================================================== */
+var BOOK = { pages: [0, 5] };
+var WHERE = (function () {
+  var root = document.documentElement, stage = document.getElementById('stage'), secs = document.querySelector('.book').getElementsByTagName('section'), homes = [];
+  function measure() {
+    var beside = stage.getBoundingClientRect().left > 1, off = beside ? 0 : stage.offsetHeight, y = window.pageYOffset, max = root.scrollHeight - window.innerHeight;
+    homes = Array.prototype.map.call(secs, function (s) { return Math.max(0, Math.min(max, s.getBoundingClientRect().top + y - off)); });
+  }
+  function read() {
+    var y = window.pageYOffset, last = homes.length - 1;
+    for (var i = 0; i < last; i++) if (y < homes[i + 1]) return i + Math.max(0, (y - homes[i]) / Math.max(1, homes[i + 1] - homes[i]));
+    return last;
+  }
+  return { measure: measure, read: read };
+})();
+function showFlat() { FLAT(BOOK.pages[Math.round(WHERE.read())]); }
+window.addEventListener('scroll', showFlat, { passive: true });
+window.addEventListener('resize', WHERE.measure);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(WHERE.measure);
+
+/* =====================================================================
+   4. THE POP-UP BOOK
+   ===================================================================== */
+function openBook(THREE) {
+  var root = document.documentElement, stage = document.getElementById('stage'), canvas = document.getElementById('scene'), renderer;
+  if (!THREE) return;
+  var attrs = { alpha: true, antialias: true, stencil: true }, gl = canvas.getContext('webgl2', attrs) || canvas.getContext('webgl', attrs);
+  if (!gl) return;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, context: gl, antialias: true, alpha: true }); } catch (e) { return; }
+
+  var U = 0.01, CARD = 0.011, LIFT = 0.0075, PW = 1.5, PD = 1, PHI = 76 * Math.PI / 180, SP = Math.sin(PHI), CP = Math.cos(PHI);
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, 0.5, 40);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xf3e6ee, 0.62));
+  var sun = new THREE.DirectionalLight(0xfffaf0, 0.5);
+  sun.position.set(-2.6, 4.6, 3.6); sun.target.position.set(0, 0.5, 0); sun.castShadow = true;
+  var sc = sun.shadow.camera; sc.left = -2.5; sc.right = 2.5; sc.top = 2.3; sc.bottom = -2.1; sc.near = 1; sc.far = 11;
+  sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.006; sun.shadow.radius = 3;
+  scene.add(sun, sun.target);
+
+  /* paper: one material, colour per vertex, a little fibre */
+  var fibre = (function () {
+    var c = document.createElement('canvas'), x, d, i, v, seed = 7; c.width = c.height = 128; x = c.getContext('2d'); d = x.createImageData(128, 128);
+    for (i = 0; i < d.data.length; i += 4) { seed = (seed * 16807) % 2147483647; v = 240 + (seed % 16); d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0); var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.2, 2.2); return t;
+  })();
+  var paper = new THREE.MeshLambertMaterial({ vertexColors: true, map: fibre });
+
+  /* path string -> polygons */
+  function polys(d) {
+    var out = [], pts = null, x = 0, y = 0;
+    d.replace(/([MLCQZ])([^MLCQZ]*)/g, function (_, c, a) {
+      var v = (a.match(/-?\d*\.?\d+/g) || []).map(Number), i, j, t, u, N = 8;
+      if (c === 'M') { pts = [[v[0], v[1]]]; out.push(pts); x = v[0]; y = v[1]; }
+      else if (c === 'L') { pts.push([v[0], v[1]]); x = v[0]; y = v[1]; }
+      else if (c === 'C' || c === 'Q') {
+        i = c === 'C' ? 6 : 4;
+        for (j = 1; j <= N; j++) {
+          t = j / N; u = 1 - t;
+          pts.push(i === 6 ? [u * u * u * x + 3 * u * u * t * v[0] + 3 * u * t * t * v[2] + t * t * t * v[4], u * u * u * y + 3 * u * u * t * v[1] + 3 * u * t * t * v[3] + t * t * t * v[5]]
+            : [u * u * x + 2 * u * t * v[0] + t * t * v[2], u * u * y + 2 * u * t * v[1] + t * t * v[3]]);
+        }
+        x = v[i - 2]; y = v[i - 1];
+      }
+      return '';
+    });
+    return out;
+  }
+  function cut(p, side) {               // keep the half of a card on one side of the fold
+    var out = [], i, a, b, ia, ib, t;
+    for (i = 0; i < p.length; i++) {
+      a = p[i]; b = p[(i + 1) % p.length]; ia = a[0] * side >= 0; ib = b[0] * side >= 0;
+      if (ia) out.push(a);
+      if (ia !== ib) { t = a[0] / (a[0] - b[0]); out.push([0, a[1] + (b[1] - a[1]) * t]); }
+    }
+    out = out.filter(function (q, k) { var r = out[(k + 1) % out.length]; return Math.abs(q[0] - r[0]) + Math.abs(q[1] - r[1]) > 0.01; });
+    var area = 0; for (i = 0; i < out.length; i++) { a = out[i]; b = out[(i + 1) % out.length]; area += a[0] * b[1] - b[0] * a[1]; }
+    return out.length > 2 && Math.abs(area) > 0.5 ? out : null;
+  }
+  function card(pieces, side, lying) {  // all cards glued to one half become one mesh
+    var P = [], N = [], T = [], K = [], face = new THREE.Color(), edge = new THREE.Color(), white = new THREE.Color(0xffffff);
+    pieces.forEach(function (pc) {
+      var shapes = [];
+      polys(pc[1]).forEach(function (p) { var q = cut(p, side); if (q) shapes.push(new THREE.Shape(q.map(function (a) { return new THREE.Vector2(a[0] * U, a[1] * U); }))); });
+      if (!shapes.length) return;
+      var g = new THREE.ExtrudeGeometry(shapes, { depth: CARD, bevelEnabled: false }), pos = g.attributes.position.array, nor = g.attributes.normal.array, uv = g.attributes.uv.array;
+      face.set(pc[0]).convertSRGBToLinear(); edge.copy(face).lerp(white, 0.5);
+      var z = pc[2] * LIFT, sideAt = new Uint8Array(pos.length / 3);
+      g.groups.forEach(function (r) { if (r.materialIndex === 1) sideAt.fill(1, r.start, r.start + r.count); });
+      for (var i = 0; i < pos.length; i += 3) {
+        P.push(pos[i], pos[i + 1], pos[i + 2] + z); N.push(nor[i], nor[i + 1], nor[i + 2]);
+        var c = sideAt[i / 3] ? edge : face; K.push(c.r, c.g, c.b);
+      }
+      for (i = 0; i < uv.length; i++) T.push(uv[i]);
+      g.dispose();
+    });
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(K, 3));
+    if (lying) geo.rotateX(-Math.PI / 2);
+    var m = new THREE.Mesh(geo, paper); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
+  }
+
+  /* table shadow, covers, page blocks */
+  var table = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ color: 0x2b3661, opacity: 0.2 }));
+  table.rotation.x = -Math.PI / 2; table.position.y = -0.19; table.receiveShadow = true; scene.add(table);
+  function board(color, w, h, d, x, y) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: new THREE.Color(color).convertSRGBToLinear() }));
+    m.position.set(x, y, 0); m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
+  board(ART.C.wine, PW * 2 + 0.12, 0.035, PD * 2 + 0.1, 0, -0.17);
+  [-1, 1].forEach(function (s) { for (var i = 0; i < 5; i++) board(i % 2 ? ART.C.pale : ART.C.white, PW - 0.008 - i * 0.004, 0.0262, PD * 2 - 0.01, s * (PW / 2 + 0.002 - i * 0.002), -0.139 + i * 0.0262); });
+
+  /* spreads are built when first needed */
+  var books = [], R100 = 'M-150,-100L-150,100L150,100L150,-100Z';
+  function spread(i) {
+    if (books[i]) return books[i];
+    var a = ART.spreads[i], g = new THREE.Group(), sheet = [[ART.C.white, R100, 0]].concat(a.page.map(function (p) { return [p[0], p[1], p[2] * 0.5 + 1]; }));
+    var b = { g: g, L: card(sheet, -1, true), R: card(sheet, 1, true), folds: a.folds.map(function (f) { var o = { z: f.z, L: card(f.p, -1), R: card(f.p, 1) }; g.add(o.L, o.R); return o; }) };
+    g.add(b.L, b.R); scene.add(g); books[i] = b; return b;
+  }
+
+  /* A V-fold. pL and pR point along the two pages; each half is glued to its
+     page along g and both meet in the crease c, which the opening angle fixes. */
+  var X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
+  function pose(b, aL, aR) {
+    b.g.visible = aL - aR > 0.015; if (!b.g.visible) return;
+    var cl = Math.cos(aL), sl = Math.sin(aL), cr = Math.cos(aR), sr = Math.sin(aR), h = (aL - aR) / 2, m = (aL + aR) / 2, t = 0.016;
+    b.R.matrix.makeBasis(X.set(cr, sr, 0), Y.set(-sr, cr, 0), Z.set(0, 0, 1)); b.R.matrix.setPosition(0, 0, 0);
+    b.L.matrix.makeBasis(X.set(-cl, -sl, 0), Y.set(sl, -cl, 0), Z.set(0, 0, 1)); b.L.matrix.setPosition(0, 0, 0);
+    var beta = Math.atan(Math.tan(PHI) * Math.cos(h)), cb = Math.cos(beta), sb = Math.sin(beta), ox = Math.cos(m) * t, oy = Math.sin(m) * t;
+    b.folds.forEach(function (f) {
+      Y.set(cb * Math.cos(m), cb * Math.sin(m), sb);
+      X.set(SP * cr, SP * sr, -CP); Z.crossVectors(X, Y); f.R.matrix.makeBasis(X, Y, Z); f.R.matrix.setPosition(ox, oy, f.z);
+      X.set(-SP * cl, -SP * sl, CP); Z.crossVectors(X, Y); f.L.matrix.makeBasis(X, Y, Z); f.L.matrix.setPosition(ox, oy, f.z);
+    });
+  }
+
+  /* ---- state: how far we are, how the guest is holding the book ---- */
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var at = -1, goal = 0, yaw = 0, yawGoal = 0, raf = 0, last = 0, ready = false, lost = false, dist = 8, aim = new THREE.Vector3(0, 0.55, 0);
+  function ease(t) { t = Math.min(1, Math.max(0, (t - 0.16) / 0.68)); return t * t * (3 - 2 * t); }
+  function look(y) {
+    var e = 0.47, a = -0.13 + y, d = dist * (1 + 0.5 * Math.abs(y));   // step back a little so the turned book still fits
+    camera.position.set(aim.x + Math.sin(a) * Math.cos(e) * d, aim.y + Math.sin(e) * d, aim.z + Math.cos(a) * Math.cos(e) * d);
+    camera.lookAt(aim); camera.updateMatrixWorld();
+  }
+  var EDGE = [[-1.57, -0.18, 1.06], [1.57, -0.18, 1.06], [-1.57, 0, -1.06], [1.57, 0, -1.06], [0, 1.64, -0.66], [-0.95, 1.38, -0.9], [0.95, 1.38, -0.9], [0, 1.5, 1], [1.06, 1.06, 1], [-1.06, 1.06, 1]].map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); });
+  function fit() {
+    var w = stage.clientWidth, h = stage.clientHeight, v = new THREE.Vector3(), up = new THREE.Vector3(), i, lo, hi, side;
+    if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix(); aim.set(0, 0.55, 0); dist = 8;
+    for (i = 0; i < 14; i++) {
+      look(0); lo = 9; hi = -9; side = 0;
+      EDGE.forEach(function (p) { v.copy(p).project(camera); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); side = Math.max(side, Math.abs(v.x)); });
+      up.setFromMatrixColumn(camera.matrixWorld, 1); aim.addScaledVector(up, (lo + hi) / 2 * dist * Math.tan(camera.fov * Math.PI / 360));
+      dist *= Math.max(side / 0.95, (hi - lo) / 2 / 0.94);
+    }
+  }
+  function draw() {
+    var end = BOOK.pages.length - 1, i = Math.min(end - 1, Math.floor(at)), f = at >= end ? 1 : ease(at - i), a = f * Math.PI;
+    books.forEach(function (b) { b.g.visible = false; });
+    if (f < 1) pose(spread(BOOK.pages[i]), Math.PI, a);
+    if (f > 0) pose(spread(BOOK.pages[i + 1]), a, 0);
+    look(yaw); renderer.render(scene, camera);
+  }
+  var slow = 0;
+  function sharp(cap) { var r = Math.min(window.devicePixelRatio || 1, cap); if (r !== renderer.getPixelRatio()) renderer.setPixelRatio(r); }   // weak phones: fewer pixels while moving, full ones at rest
+  function tick(now) {
+    raf = 0; if (document.hidden || lost) return;
+    var gap = (now - last) / 1000 || 0.016, dt = Math.min(0.14, gap), k = 1 - Math.exp(-dt * 11); last = now;
+    if (gap > 0.04 && gap < 1) slow++; else if (slow < 6) slow = 0;      // six slow frames in a row: a weak phone
+    if (calm.matches || at < 0) { at = calm.matches ? Math.round(goal) : goal; yaw = yawGoal = 0; }
+    at += (goal - at) * (calm.matches ? 0 : k); yaw += (yawGoal - yaw) * k;
+    if (Math.abs(goal - at) < 0.0006) at = goal;
+    if (Math.abs(yawGoal - yaw) < 0.0006) yaw = yawGoal;
+    sharp(slow >= 6 && (at !== goal || yaw !== yawGoal) ? 1 : 2);
+    draw();
+    if (!ready) { ready = true; root.classList.add('webgl'); }
+    if (!calm.matches && (at !== goal || yaw !== yawGoal)) ask();
+  }
+  function ask() { if (!raf && !document.hidden && !lost) { if (!last) last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function wake() { if (!raf) last = performance.now() - 16; ask(); }
+  function scrolled() { var g = WHERE.read(); if (calm.matches) { g = Math.round(g); if (g === at) { goal = g; return; } } if (g !== goal) { goal = g; wake(); } }
+
+  window.addEventListener('scroll', scrolled, { passive: true });
+  function resized() {
+    WHERE.measure(); goal = WHERE.read();
+    var size = stage.clientWidth * Math.min(2, window.devicePixelRatio || 1) > 1100 ? 2048 : 1024;
+    if (size !== sun.shadow.mapSize.x || !sun.shadow.map) { sun.shadow.mapSize.setScalar(size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    fit(); wake();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resized).observe(stage); else window.addEventListener('resize', resized);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+  (calm.addEventListener ? calm.addEventListener.bind(calm, 'change') : calm.addListener.bind(calm))(function () { goal = WHERE.read(); wake(); });
+
+  /* hold the book and turn it; it settles back when released */
+  var held = null;
+  canvas.addEventListener('pointerdown', function (e) { if (calm.matches || e.button) return; held = { id: e.pointerId, x: e.clientX }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('held'); });
+  canvas.addEventListener('pointermove', function (e) { if (!held || held.id !== e.pointerId) return; yawGoal = Math.max(-0.42, Math.min(0.42, (held.x - e.clientX) / stage.clientWidth * 1.3)); wake(); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { canvas.addEventListener(n, function () { if (!held) return; held = null; canvas.classList.remove('held'); yawGoal = 0; wake(); }); });
+
+  canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; ready = false; root.classList.remove('webgl'); });
+  canvas.addEventListener('webglcontextrestored', function () { lost = false; wake(); });
+
+  BOOK.changed = function () { at = -1; resized(); };   // other chapters: open at the right page without leafing
+  resized();
+}
+
+/* =====================================================================
+   5. THE COUPLE'S CHAPTERS
+   ===================================================================== */
+/* Apart first, then together, and a long story alternates between two spreads.
+   Only the last of four or more chapters stands under the wedding arch. */
+function pagesFor(chapters) {
+  return [0].concat(chapters.map(function (_, k) {
+    if (k === 0) return 1;
+    if (k === chapters.length - 1 && k >= 3) return 4;
+    return k % 2 ? 2 : 3;
+  }), 5);
+}
+var opened = false;
+start(function (view) {
+  BOOK.pages = pagesFor(view.story);
+  WHERE.measure();
+  showFlat();
+  if (BOOK.changed) BOOK.changed();
+  if (!opened) { opened = true; loadThree().then(openBook); }
+});
+</script>
+</body>
+</html>
