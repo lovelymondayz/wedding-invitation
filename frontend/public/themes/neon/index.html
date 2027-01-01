@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wedding invitation</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="../_shared/base.css">
+<style>
+:root{
+  --night:#0e1730; --dusk:#1b2a4c; --street:#090f21; --block:#0a1226;
+  --tube:#ff5a3c; --tube-hot:#ffe3d8; --glass:#5b4350; --lit-wall:#24182b;
+  --gold:#d9a441; --cloth:#470f1b;
+  --box:#fff0d6; --box-ink:#2a1418; --box-muted:#6d4a45; --box-line:#e2c79a;
+  --ink:#f3eee6; --muted:#b9c0d4;
+  --display:'Tilt Neon','Barlow',sans-serif; --body:'Barlow',system-ui,sans-serif;
+  --enter:480ms; --base:200ms; --fast:120ms;
+  --f-bg:#fffaf0; --f-ink:var(--box-ink); --f-line:#8a6a4e; --f-accent:#a3341c; --f-error:#a3241c; --f-done:#1f5f3c; --f-radius:8px;
+  --songket:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='64' viewBox='0 0 24 32' shape-rendering='crispEdges'%3E%3Cpath fill='%23d9a441' d='M0 0h24v1h-24zM12 2h1v1h-1zM11 3h3v1h-3zM10 4h2v1h-2zM13 4h2v1h-2zM9 5h2v1h-2zM14 5h2v1h-2zM8 6h2v1h-2zM12 6h1v1h-1zM15 6h2v1h-2zM7 7h2v1h-2zM11 7h3v1h-3zM16 7h2v1h-2zM6 8h2v1h-2zM10 8h2v1h-2zM13 8h2v1h-2zM17 8h2v1h-2zM5 9h2v1h-2zM9 9h2v1h-2zM14 9h2v1h-2zM18 9h2v1h-2zM4 10h2v1h-2zM8 10h2v1h-2zM12 10h1v1h-1zM15 10h2v1h-2zM19 10h2v1h-2zM3 11h2v1h-2zM7 11h2v1h-2zM11 11h3v1h-3zM16 11h2v1h-2zM20 11h2v1h-2zM2 12h2v1h-2zM6 12h2v1h-2zM10 12h2v1h-2zM13 12h2v1h-2zM17 12h2v1h-2zM21 12h2v1h-2zM1 13h2v1h-2zM5 13h2v1h-2zM9 13h2v1h-2zM14 13h2v1h-2zM18 13h2v1h-2zM22 13h2v1h-2zM0 15h24v1h-24zM6 17h1v1h-1zM18 17h1v1h-1zM5 18h3v1h-3zM17 18h3v1h-3zM4 19h2v1h-2zM7 19h2v1h-2zM16 19h2v1h-2zM19 19h2v1h-2zM3 20h2v1h-2zM8 20h2v1h-2zM15 20h2v1h-2zM20 20h2v1h-2zM2 21h2v1h-2zM6 21h1v1h-1zM9 21h2v1h-2zM14 21h2v1h-2zM18 21h1v1h-1zM21 21h2v1h-2zM1 22h2v1h-2zM5 22h3v1h-3zM10 22h2v1h-2zM13 22h2v1h-2zM17 22h3v1h-3zM22 22h2v1h-2zM2 23h2v1h-2zM6 23h1v1h-1zM9 23h2v1h-2zM14 23h2v1h-2zM18 23h1v1h-1zM21 23h2v1h-2zM3 24h2v1h-2zM8 24h2v1h-2zM15 24h2v1h-2zM20 24h2v1h-2zM4 25h2v1h-2zM7 25h2v1h-2zM16 25h2v1h-2zM19 25h2v1h-2zM5 26h3v1h-3zM17 26h3v1h-3zM6 27h1v1h-1zM18 27h1v1h-1zM0 29h24v1h-24z'/%3E%3C/svg%3E");
+  --songket-band:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='30' viewBox='0 0 12 15' shape-rendering='crispEdges'%3E%3Cpath fill='%23d9a441' d='M0 0h12v1h-12zM6 2h1v1h-1zM5 3h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM3 5h2v1h-2zM8 5h2v1h-2zM2 6h2v1h-2zM6 6h1v1h-1zM9 6h2v1h-2zM1 7h2v1h-2zM5 7h3v1h-3zM10 7h2v1h-2zM2 8h2v1h-2zM6 8h1v1h-1zM9 8h2v1h-2zM3 9h2v1h-2zM8 9h2v1h-2zM4 10h2v1h-2zM7 10h2v1h-2zM5 11h3v1h-3zM6 12h1v1h-1zM0 14h12v1h-12z'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--night)}
+body{background:var(--night);color:var(--ink);font:400 1.125rem/1.6 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1072px;margin:0 auto;padding:0 20px}
+section{position:relative}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:4px}
+
+/* ---------- lettering bent from tube ---------- */
+.tube{font-family:var(--display);font-weight:400;color:var(--tube-hot);
+  text-shadow:0 0 1px var(--tube),0 0 .09em var(--tube),0 0 .34em rgba(255,90,60,.75),0 0 1em rgba(255,90,60,.35)}
+.eyebrow{font-weight:600;font-size:.9375rem;letter-spacing:.12em;color:var(--gold)}
+h2{font-size:clamp(2.25rem,8vw,3.75rem);line-height:1.1;text-wrap:balance}
+.lead{font-size:clamp(1.125rem,2.4vw,1.375rem);max-width:34em}
+/* a sign is dark glass until it is first seen, then it is switched on once */
+.js .sign{opacity:.4;transition:opacity var(--enter) ease-out}
+.js .sign.on{opacity:1}
+
+.band{height:30px;background:var(--cloth) var(--songket-band) center/24px 30px repeat-x}
+
+/* ---------- tube drawings ---------- */
+svg{display:block}
+.draw{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.draw *,defs path{vector-effect:non-scaling-stroke}
+.halo-a{stroke:var(--tube);stroke-width:22;opacity:.07}
+.halo-b{stroke:var(--tube);stroke-width:11;opacity:.16}
+#groom .f,#bride .f{fill:var(--wall,none)}
+.off,.lit{--wall:var(--lit-wall)}
+.off{stroke:var(--glass);stroke-width:3.5}
+.lit{stroke:var(--tube);stroke-width:3.5}
+.core{stroke:var(--tube-hot);stroke-width:1.3}
+.js .switch{opacity:0;transition:opacity var(--enter) ease-out}
+.js .on .switch{opacity:1}
+.js .on .switch.s2{transition-delay:180ms}
+.js .on .switch.s3{transition-delay:360ms}
+
+/* ---------- hero: the house across the street ---------- */
+#hero,#end{overflow:hidden;background:linear-gradient(var(--night),var(--dusk))}
+#hero{min-height:100svh;display:flex;flex-direction:column}
+#hero .txt{position:relative;z-index:2;text-align:center;padding:max(clamp(28px,5.5svh,64px),var(--player)) 16px 20px}
+#hero h1{font-size:clamp(1.75rem,calc(150vw/var(--word)),6.5rem);line-height:1.05;margin:14px 0 14px}
+#hero h1 .amp{font-size:.6em;line-height:1}
+#hero h1 span{display:block}
+.tag{font-size:clamp(1.125rem,2.6vw,1.375rem);color:var(--ink)}
+.date{font-family:var(--display);font-size:clamp(1.625rem,5vw,2.25rem);color:var(--gold);margin:4px 0 18px;letter-spacing:.04em}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:0;border-radius:999px;
+  background:var(--tube);color:#1c0a0a;font:600 1rem/1.2 var(--body);letter-spacing:.06em;text-decoration:none;cursor:pointer;
+  transition:background-color var(--fast) ease-out,transform var(--fast) ease-out}
+.btn:hover{background:#ff7a60}
+.btn:active{transform:scale(.98)}
+.scene{position:relative;margin-top:auto;padding-bottom:clamp(64px,13svh,130px)}
+.blocks{position:absolute;left:50%;bottom:clamp(64px,13svh,130px);width:max(100%,900px);transform:translateX(-50%);height:auto}
+.house,.wet svg{width:max(min(98vw,340px),min(98vw,1040px,calc((87svh - 420px)/.452)))}
+.house{position:relative;z-index:1;margin:0 auto;height:auto;overflow:visible}
+.wet{position:absolute;left:0;right:0;bottom:0;height:clamp(64px,13svh,130px);background:var(--street);border-top:2px solid #26365c;overflow:hidden}
+.wet svg{margin:0 auto;height:auto;transform:scaleY(-1);transform-origin:50% 50%;opacity:.3;
+  -webkit-mask:repeating-linear-gradient(#000 0 3px,transparent 3px 7px);mask:repeating-linear-gradient(#000 0 3px,transparent 3px 7px)}
+.scrollhint{position:absolute;z-index:2;left:0;right:0;bottom:12px;text-align:center;font-weight:600;font-size:.875rem;letter-spacing:.1em;color:var(--muted)}
+
+/* ---------- invite: words left, the lit shop sign right ---------- */
+#invite{padding:clamp(72px,11vw,136px) 0}
+#invite .wrap{display:grid;gap:44px}
+#invite h2{margin:10px 0 18px}
+.lightbox{position:relative;background:var(--box);color:var(--box-ink);border-radius:12px;border:6px solid #33415f;padding:24px 20px 26px;box-shadow:0 0 56px rgba(255,214,150,.22)}
+.lightbox::before,.lightbox::after{content:"";position:absolute;bottom:100%;width:6px;height:40px;background:#33415f}
+.lightbox::before{left:18%}.lightbox::after{right:18%}
+.bigdate{font-family:var(--display);font-size:clamp(1.75rem,6.6vw,2.75rem);line-height:1.15;padding-bottom:16px;border-bottom:3px solid var(--box-ink)}
+.time{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--box-line)}
+.time small,.venue small{font-weight:600;font-size:.9375rem;letter-spacing:.05em;color:var(--box-muted)}
+.time small b{display:block;font-weight:400;letter-spacing:0}
+.time .t{font-weight:600;font-size:1.5rem;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.venue{padding-top:18px}
+.venue b{display:block;overflow-wrap:anywhere;font-family:var(--display);font-weight:400;font-size:clamp(1.75rem,6vw,2.5rem);line-height:1.2}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);margin-top:34px;max-width:440px;border-top:1px solid #3a4a72;border-bottom:1px solid #3a4a72}
+.cd-today{margin-top:34px;font-family:var(--display);font-size:1.875rem;color:var(--gold)}
+.cd div{padding:14px 0 12px}
+.cd div+div{border-left:1px solid #3a4a72;padding-left:16px}
+.cd b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(1.875rem,8vw,2.5rem);line-height:1.1;color:var(--gold);font-variant-numeric:tabular-nums}
+.cd span{font-weight:600;font-size:.875rem;letter-spacing:.08em;color:var(--muted)}
+
+/* ---------- couple: two lit windows of the house ---------- */
+#couple{padding:clamp(72px,11vw,136px) 0;background:var(--dusk)}
+#couple .head{text-align:center;margin-bottom:clamp(36px,6vw,64px)}
+#couple h2{margin:10px 0 14px}
+#couple .lead{margin:0 auto}
+.person{display:grid;grid-template-columns:minmax(124px,38%) 1fr;gap:20px;align-items:center}
+.person+.person{margin-top:36px;grid-template-columns:1fr minmax(124px,38%)}
+.person+.person .window{order:2}
+.person+.person .who{text-align:right}
+.window{background:var(--cloth) var(--songket-band) center/24px 30px;padding:12px;border-radius:4px}
+.pane{background:var(--lit-wall);padding:14px 8px 0;display:flex;justify-content:center;overflow:hidden}
+.figure{height:auto;width:100%;max-width:190px;overflow:visible}
+.role{font-weight:600;font-size:.9375rem;letter-spacing:.1em;color:var(--gold)}
+.person h3{font-size:clamp(1.125rem,min(6.4vw,calc(84vw/var(--word))),2.375rem);line-height:1.12;margin:6px 0 0;text-wrap:balance}
+
+/* ---------- story ---------- */
+#story{background:var(--night)}
+.stage{padding:72px 20px;text-align:center}
+.ttl{font-size:clamp(1.75rem,5vw,2.75rem)}
+.prog{display:flex;gap:6px;width:min(300px,70vw);margin:16px auto 0}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--glass);transition:background-color var(--base) ease-out}
+.prog i.on{background:var(--tube)}
+.chap{max-width:680px;margin:40px auto 0}
+.chap li+li{margin-top:36px}
+.chap h3{font-weight:600;font-size:clamp(1.375rem,3.8vw,2rem);line-height:1.25;text-wrap:balance}
+.chap p{font-size:clamp(1.125rem,2.6vw,1.375rem);line-height:1.45;text-wrap:balance}
+.chap em{display:block;font-style:normal;font-weight:600;font-size:.9375rem;letter-spacing:.1em;color:var(--gold);margin-bottom:8px}
+.pair{display:flex;justify-content:center;gap:0;margin-top:48px}
+.pair .figure{width:min(38vw,190px)}
+.heart{width:56px;margin:36px auto -20px;overflow:visible}
+.kerb{height:2px;background:#33415f}
+/* one stretch of scrolling per chapter */
+.scrolly #story{height:calc((var(--n)*66 + 100)*1svh)}
+.scrolly .stage{--kerb:max(76px,7svh);--fh:max(180px,min(42svh,430px,calc(100svh - 426px)));position:sticky;top:0;height:100svh;padding:max(20px,4svh) 20px 0;overflow:hidden}
+.scrolly .chap{position:relative;margin-top:clamp(18px,4svh,40px)}
+.scrolly .chap li{position:absolute;left:0;right:0;top:0;margin:0;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity 320ms ease-out,transform 320ms ease-out,visibility 0s 320ms}
+.scrolly .chap li.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.scrolly .pair{position:absolute;left:0;right:0;bottom:var(--kerb);margin:0;display:block;height:var(--fh)}
+.scrolly .pair .figure{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;aspect-ratio:200/424;will-change:transform}
+.scrolly .pair .switch{transition:none}
+.scrolly .heart{position:absolute;left:50%;margin:0;bottom:calc(var(--kerb) + var(--fh) + 8px);width:clamp(40px,7svh,60px);transform:translateX(-50%)}
+.scrolly .kerb{position:absolute;left:0;right:0;bottom:var(--kerb)}
+
+/* ---------- gift: the cloth ---------- */
+#gift{padding:clamp(72px,11vw,136px) 0}
+#gift .wrap{display:grid;gap:40px;align-items:center}
+#gift h2{margin:10px 0 18px}
+.acct{background:var(--cloth);border-radius:4px;overflow:hidden}
+.acct::before,.acct::after{content:"";display:block;height:64px;background:var(--songket) center top/48px 64px repeat-x}
+.acct::after{transform:scaleY(-1)}
+.acct .in{padding:20px 22px 24px}
+.acct dt{font-weight:600;font-size:.875rem;letter-spacing:.08em;color:#e8bd6c}
+.acct dd{font-weight:600;font-size:1.25rem;line-height:1.35;margin-bottom:14px}
+.acct dd.no{font-size:clamp(1.875rem,9vw,2.75rem);line-height:1.15;letter-spacing:.03em;font-variant-numeric:tabular-nums;margin-bottom:20px}
+.acct .btn{width:100%;padding:0 12px}
+.acct+.acct{margin-top:20px}
+.acct dd{overflow-wrap:anywhere}
+.acct img{width:220px;margin:0 auto 20px;border:8px solid #fff;background:#fff}
+
+/* ---------- end ---------- */
+#end .txt{position:relative;z-index:2;text-align:center;padding:clamp(72px,12vw,140px) 20px 44px}
+#end h2{max-width:14em;margin:0 auto}
+.signoff{font-weight:600;letter-spacing:.06em;color:var(--gold);margin-top:22px}
+#end .tag{margin-top:6px}
+
+/* ---------- photos, reply card, wishes ---------- */
+#photos,#wishes{padding:clamp(72px,11vw,136px) 0}
+#photos h2,#wishes h2,#reply h2{margin:10px 0 clamp(28px,5vw,48px)}
+#photos .photos button{background:var(--cloth) var(--songket-band) center/24px 30px;padding:10px;border-radius:4px}
+#photos .photos p{color:var(--muted)}
+#reply{padding:clamp(72px,11vw,136px) 0;background:var(--dusk)}
+#reply .wrap,#wishes .wrap{display:grid;gap:8px 72px}
+#reply h2{margin-bottom:18px}
+#reply .lightbox{margin-top:44px}
+#reply .form,#wishes .form{max-width:none}
+#wishes .form{--f-bg:#16213f;--f-ink:var(--ink);--f-line:#7386b5;--f-accent:var(--tube);--f-error:#ffb3a3;--f-done:#9fdcb8}
+.wishlist{border-top:1px solid #3a4a72;margin-bottom:36px}
+.wishlist li{padding:18px 0;border-bottom:1px solid #3a4a72}
+.wishlist p:first-child{font-size:1.25rem;line-height:1.45}
+.wishlist p+p{margin-top:6px;color:var(--muted);font-size:1rem}
+.wishlist b{color:var(--gold);font-weight:600}
+.thanks-title{font-family:var(--display);font-size:2rem;line-height:1.2}
+.btn.ghost{background:none;color:var(--box-ink);box-shadow:inset 0 0 0 2px var(--box-ink)}
+.btn.ghost:hover{background:#f6dfb6}
+
+@media(min-width:800px){
+  #hero h1{font-size:clamp(3rem,calc(100vw/var(--word)),8rem)}
+  .one-line #hero h1{font-size:clamp(4rem,9.6vw,8rem)}
+  .one-line #hero h1 span{display:inline}
+  .one-line #hero h1 .amp{font-size:1em}
+  #invite .wrap{grid-template-columns:1fr 1.05fr;gap:72px;align-items:center}
+  .lightbox{padding:34px 36px 38px}
+  .bigdate{font-size:clamp(1.75rem,3.3vw,2.375rem)}
+  /* the two windows stand side by side, each name on its own side */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .person,.person+.person{margin:0;gap:32px}
+  .person{grid-template-columns:1fr clamp(170px,20vw,230px)}
+  .person+.person{grid-template-columns:clamp(170px,20vw,230px) 1fr}
+  .person .window{order:2}.person+.person .window{order:0}
+  .person .who{text-align:right}.person+.person .who{text-align:left}
+  .person h3{font-size:clamp(1.25rem,min(3vw,calc(38vw/var(--word))),2.375rem)}
+  #gift .wrap{grid-template-columns:1fr 1fr;gap:72px}
+  #reply .wrap{grid-template-columns:1fr 1.05fr;align-items:center}
+  #wishes .wrap{grid-template-columns:1.05fr 1fr;align-items:start}
+  #wishes h2{grid-column:1/-1;margin-bottom:20px}
+  #reply .lightbox{margin-top:40px}
+  .acct .in{padding:24px 36px 28px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .sign,.js .switch{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="songket" width="24" height="32" patternUnits="userSpaceOnUse"><rect width="24" height="32" fill="#470f1b"/><path fill="#d9a441" shape-rendering="crispEdges" d="M0 0h24v1h-24zM12 2h1v1h-1zM11 3h3v1h-3zM10 4h2v1h-2zM13 4h2v1h-2zM9 5h2v1h-2zM14 5h2v1h-2zM8 6h2v1h-2zM12 6h1v1h-1zM15 6h2v1h-2zM7 7h2v1h-2zM11 7h3v1h-3zM16 7h2v1h-2zM6 8h2v1h-2zM10 8h2v1h-2zM13 8h2v1h-2zM17 8h2v1h-2zM5 9h2v1h-2zM9 9h2v1h-2zM14 9h2v1h-2zM18 9h2v1h-2zM4 10h2v1h-2zM8 10h2v1h-2zM12 10h1v1h-1zM15 10h2v1h-2zM19 10h2v1h-2zM3 11h2v1h-2zM7 11h2v1h-2zM11 11h3v1h-3zM16 11h2v1h-2zM20 11h2v1h-2zM2 12h2v1h-2zM6 12h2v1h-2zM10 12h2v1h-2zM13 12h2v1h-2zM17 12h2v1h-2zM21 12h2v1h-2zM1 13h2v1h-2zM5 13h2v1h-2zM9 13h2v1h-2zM14 13h2v1h-2zM18 13h2v1h-2zM22 13h2v1h-2zM0 15h24v1h-24zM6 17h1v1h-1zM18 17h1v1h-1zM5 18h3v1h-3zM17 18h3v1h-3zM4 19h2v1h-2zM7 19h2v1h-2zM16 19h2v1h-2zM19 19h2v1h-2zM3 20h2v1h-2zM8 20h2v1h-2zM15 20h2v1h-2zM20 20h2v1h-2zM2 21h2v1h-2zM6 21h1v1h-1zM9 21h2v1h-2zM14 21h2v1h-2zM18 21h1v1h-1zM21 21h2v1h-2zM1 22h2v1h-2zM5 22h3v1h-3zM10 22h2v1h-2zM13 22h2v1h-2zM17 22h3v1h-3zM22 22h2v1h-2zM2 23h2v1h-2zM6 23h1v1h-1zM9 23h2v1h-2zM14 23h2v1h-2zM18 23h1v1h-1zM21 23h2v1h-2zM3 24h2v1h-2zM8 24h2v1h-2zM15 24h2v1h-2zM20 24h2v1h-2zM4 25h2v1h-2zM7 25h2v1h-2zM16 25h2v1h-2zM19 25h2v1h-2zM5 26h3v1h-3zM17 26h3v1h-3zM6 27h1v1h-1zM18 27h1v1h-1zM0 29h24v1h-24z"/></pattern>
+    <pattern id="songketBand" width="12" height="15" patternUnits="userSpaceOnUse"><rect width="12" height="15" fill="#470f1b"/><path fill="#d9a441" shape-rendering="crispEdges" d="M0 0h12v1h-12zM6 2h1v1h-1zM5 3h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM3 5h2v1h-2zM8 5h2v1h-2zM2 6h2v1h-2zM6 6h1v1h-1zM9 6h2v1h-2zM1 7h2v1h-2zM5 7h3v1h-3zM10 7h2v1h-2zM2 8h2v1h-2zM6 8h1v1h-1zM9 8h2v1h-2zM3 9h2v1h-2zM8 9h2v1h-2zM4 10h2v1h-2zM7 10h2v1h-2zM5 11h3v1h-3zM6 12h1v1h-1zM0 14h12v1h-12z"/></pattern>
+
+    <!-- Rumah gadang, front view, bent from open lengths of tube. Every run ends in a dark electrode. -->
+    <g id="roofHalf">
+      <path d="M40 150C62 215 84 250 100 290"/>
+      <path d="M40 150C90 215 150 235 224 232"/>
+      <path d="M190 60C204 140 216 200 240 290"/>
+      <path d="M190 60C250 170 370 205 500 205"/>
+      <path d="M100 290C230 300 330 304 420 304"/>
+    </g>
+    <g id="thatchHalf">
+      <path d="M300 172C306 215 312 260 318 298"/>
+      <path d="M392 200C396 235 399 270 402 298"/>
+      <path d="M118 212C132 240 146 266 158 290"/>
+    </g>
+    <g id="wallHalf">
+      <path d="M122 304L138 394H432"/>
+      <path d="M164 324h48v44h-48zM250 324h48v44h-48zM336 324h48v44h-48z"/>
+      <path d="M188 324v44M274 324v44M360 324v44"/>
+      <path d="M160 394V452M250 394V452M340 394V452M430 394V452"/>
+    </g>
+    <g id="porch">
+      <path d="M400 222C412 262 422 296 428 330H572C578 296 588 262 600 222C580 256 545 274 500 274S420 256 400 222Z"/>
+      <path d="M442 330V394M558 330V394"/>
+      <path d="M474 394V354Q500 336 526 354V394"/>
+      <path d="M458 394L440 452M542 394L560 452M454 408H546M450 423H550M445 438H555"/>
+    </g>
+    <g id="house-roof"><use href="#roofHalf"/><use href="#roofHalf" transform="matrix(-1 0 0 1 1000 0)"/></g>
+    <g id="house-body"><use href="#wallHalf"/><use href="#wallHalf" transform="matrix(-1 0 0 1 1000 0)"/><use href="#porch"/></g>
+    <g id="house-thatch"><use href="#thatchHalf"/><use href="#thatchHalf" transform="matrix(-1 0 0 1 1000 0)"/></g>
+
+    <!-- Bride and groom. Closed shapes take the wall colour so nothing shows through them. -->
+    <g id="groom">
+      <path class="f" d="M76 286h22v106h-22zM102 286h22v106h-22z"/>
+      <path class="f" d="M68 398Q84 386 98 392V406H64ZM132 398Q116 386 102 392V406H136Z"/>
+      <path fill="url(#songket)" d="M56 224H144L150 296Q100 308 50 296Z"/>
+      <path class="f" d="M62 130Q100 112 138 130L146 232H54Z"/>
+      <path fill="none" d="M82 122L100 148L118 122M100 148V232"/>
+      <path class="f" d="M62 132Q46 140 42 188L38 250L56 256L68 190Q72 160 70 142Z"/>
+      <path class="f" d="M138 132Q154 140 158 188L162 250L144 256L132 190Q128 160 130 142Z"/>
+      <path class="f" d="M91 104V118Q100 128 109 118V104Z"/>
+      <path class="f" d="M75 72V84Q78 112 100 112T125 84V72Z"/>
+      <path class="f" d="M72 74Q70 42 100 40Q130 42 128 74Q100 54 72 74Z"/>
+      <path class="f" d="M80 44Q98 10 136 22Q132 46 114 46Q98 41 80 44Z"/>
+    </g>
+    <g id="bride">
+      <path class="f" d="M58 84Q56 26 100 24Q144 26 142 84Q150 130 156 182Q100 198 44 182Q50 130 58 84Z"/>
+      <path class="f" d="M74 190H126L180 406Q100 424 20 406Z"/>
+      <path fill="url(#songket)" d="M32 360H168L180 406Q100 424 20 406Z"/>
+      <path class="f" d="M72 152Q46 210 82 264L98 254Q74 208 88 160Z"/>
+      <path class="f" d="M128 152Q154 210 118 264L102 254Q126 208 112 160Z"/>
+      <path fill="none" d="M100 276V358M84 280L70 358M116 280L130 358"/>
+      <path class="f" d="M100 238C112 226 126 240 118 252C126 264 110 274 100 266C90 274 74 264 82 252C74 240 88 226 100 238Z"/>
+      <path class="f" d="M74 96Q74 134 100 136T126 96Q134 140 138 176Q100 192 62 176Q66 140 74 96Z"/>
+      <path class="f" d="M76 76Q74 118 100 118T124 76Q100 52 76 76Z"/>
+      <path fill="none" d="M66 56Q100 26 134 56"/>
+      <path fill="none" d="M69 45L42 28M78 38L58 12M89 33L78 2M100 31V-4M111 33L122 2M122 38L142 12M131 45L158 28"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ============ HERO ============ -->
+<section id="hero">
+  <div class="txt">
+    <p class="eyebrow">THE WEDDING OF</p>
+    <h1 class="tube"><span data-text="groom"></span> <span class="amp">&amp;</span> <span data-text="bride"></span></h1>
+    <p class="tag" data-show="quote" data-text="quote"></p>
+    <p class="date" data-show="date" data-text="date"></p>
+    <a href="#invite" class="btn">[ OPEN INVITATION ]</a>
+  </div>
+  <div class="scene" data-house></div>
+  <div class="scrollhint" aria-hidden="true">SCROLL ▾</div>
+</section>
+
+<!-- ============ INVITE ============ -->
+<section id="invite">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">YOU’RE INVITED</p>
+      <h2 class="tube sign">Save the Date</h2>
+      <p class="lead">We joyfully invite you to celebrate<br>the beginning of our forever.</p>
+      <div data-show="countdownTo">
+        <div class="cd" data-count-run><div><b data-count="days"></b><span>DAYS</span></div><div><b data-count="hours"></b><span>HRS</span></div><div><b data-count="minutes"></b><span>MIN</span></div><div><b data-count="seconds"></b><span>SEC</span></div></div>
+        <p class="cd-today" data-count-today>Today is the day!</p>
+      </div>
+    </div>
+    <div class="lightbox" data-show="hasDetails">
+      <p class="bigdate" data-show="dateLong" data-text="dateLong"></p>
+      <div data-list="times"><template><div class="time"><small><span data-text="label"></span><b data-show="note" data-text="note"></b></small><div class="t" data-text="time"></div></div></template></div>
+      <div class="time" data-show="dressCode"><small>DRESS CODE</small><div data-text="dressCode"></div></div>
+      <div class="venue" data-show="venue"><small>VENUE</small><b data-text="venue"></b></div>
+      <p data-show="address" data-text="address"></p>
+      <iframe class="map-frame" data-src="mapEmbed" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy" title="Map of the venue"></iframe>
+      <div class="map-links"><a class="btn" data-href="mapUrl" target="_blank" rel="noopener noreferrer">OPEN MAP</a><a class="btn ghost" data-href="directionsUrl" target="_blank" rel="noopener noreferrer">DIRECTIONS</a></div>
+    </div>
+  </div>
+</section>
+<div class="band"></div>
+
+<!-- ============ COUPLE ============ -->
+<section id="couple">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">THE BRIDE &amp; GROOM</p>
+      <h2 class="tube sign">Two Hearts</h2>
+      <p class="lead">Two hearts, one beautiful beginning.</p>
+    </div>
+    <div class="duo">
+      <div class="person">
+        <div class="window"><div class="pane sign-fig" data-char="bride"></div></div>
+        <div class="who"><p class="role">THE BRIDE</p><h3 class="tube" data-text="bride"></h3></div>
+      </div>
+      <div class="person">
+        <div class="window"><div class="pane sign-fig" data-char="groom"></div></div>
+        <div class="who"><p class="role">THE GROOM</p><h3 class="tube" data-text="groom"></h3></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="band"></div>
+
+<!-- ============ STORY (the guest's scroll walks the two signs together) ============ -->
+<section id="story" data-show="story">
+  <div class="stage">
+    <h2 class="ttl tube">OUR LOVE STORY</h2>
+    <div class="prog" data-list="story" aria-hidden="true"><template><i></i></template></div>
+    <ol class="chap" id="chap" data-list="story"><template><li><em>CHAPTER <span data-text="no"></span> · <span data-text="year"></span></em><h3 data-text="title"></h3><p data-show="text" data-text="text"></p></li></template></ol>
+    <svg class="heart draw on" id="heart" viewBox="0 0 32 29" aria-hidden="true"><g class="off"><path d="M16 27C-5 12 5-2 16 7C27-2 37 12 16 27Z"/></g><g class="switch"><path class="halo-b" d="M16 27C-5 12 5-2 16 7C27-2 37 12 16 27Z"/><path class="lit" d="M16 27C-5 12 5-2 16 7C27-2 37 12 16 27Z"/><path class="core" d="M16 27C-5 12 5-2 16 7C27-2 37 12 16 27Z"/></g></svg>
+    <div class="pair" id="pair"><div class="on" data-char="groom"></div><div class="on" data-char="bride"></div></div>
+    <div class="kerb"></div>
+  </div>
+</section>
+<div class="band" data-show="story"></div>
+
+<!-- ============ PHOTOS ============ -->
+<section id="photos" data-show="gallery">
+  <div class="wrap">
+    <h2 class="tube sign">Our Moments</h2>
+    <ul class="photos" data-list="gallery"><template><li><button type="button" data-photo data-label="alt"><img data-src="url" alt="" loading="lazy"></button><p data-show="caption" data-text="caption"></p></li></template></ul>
+  </div>
+</section>
+
+<!-- ============ REPLY ============ -->
+<section id="reply">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">RSVP</p>
+      <h2 class="tube sign">Will We See You?</h2>
+      <p class="lead">Please let us know if you can join us.</p>
+    </div>
+    <div class="lightbox" data-form="rsvp"></div>
+  </div>
+</section>
+
+<!-- ============ WISHES ============ -->
+<section id="wishes">
+  <div class="wrap">
+    <h2 class="tube sign">Wedding Wishes</h2>
+    <ul class="wishlist" data-show="wishes" data-list="wishes"><template><li><p data-text="message"></p><p><b data-text="name"></b> · <span data-text="date"></span></p></li></template></ul>
+    <div data-form="wish"></div>
+  </div>
+</section>
+
+<!-- ============ GIFT ============ -->
+<div class="band" data-show="gifts"></div>
+<section id="gift" data-show="gifts">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">GIFT</p>
+      <h2 class="tube sign">Your Presence Is Our Gift</h2>
+      <p class="lead">For those who wish to send a wedding gift, we would be grateful for your kindness.</p>
+    </div>
+    <div data-list="gifts"><template>
+      <div class="acct"><div class="in">
+        <dl><div data-show="bank"><dt>BANK OR WALLET</dt><dd data-text="bank"></dd></div><div data-show="holder"><dt>ACCOUNT NAME</dt><dd data-text="holder"></dd></div><div data-show="number"><dt>ACCOUNT NO.</dt><dd class="no" data-text="number"></dd></div></dl>
+        <img data-src="qris" data-alt="qrisAlt">
+        <div data-show="number"><button class="btn" type="button" data-copy="number" data-label="copyLabel">[ COPY NUMBER ]</button></div>
+      </div></div>
+    </template></div>
+  </div>
+</section>
+
+<!-- ============ END ============ -->
+<section id="end">
+  <div class="txt">
+    <h2 class="tube sign">We can’t wait to celebrate with you!</h2>
+    <p class="signoff" data-text="names"></p>
+    <p class="tag" data-show="date" data-text="date"></p>
+  </div>
+  <div class="scene" data-house></div>
+</section>
+
+<script type="module">
+import { start, calm, clamp } from '../_shared/invitation.js';
+const root=document.documentElement;root.classList.add('js');
+const $=id=>document.getElementById(id);
+
+/* ================= drawings (fixed artwork, never couple data) ================= */
+const PARTS=['roof','body','thatch'];
+const houseSVG=()=>`<svg class="house draw" viewBox="0 0 1000 452" aria-hidden="true">
+  <g fill="#ffb27a" opacity=".16"><path d="M164 324h48v44h-48zM250 324h48v44h-48zM336 324h48v44h-48zM616 324h48v44h-48zM702 324h48v44h-48zM788 324h48v44h-48zM474 394V354Q500 336 526 354V394Z"/></g>
+  <g><rect x="140" y="374" width="288" height="18" fill="url(#songketBand)"/><rect x="572" y="374" width="288" height="18" fill="url(#songketBand)"/></g>
+  <g class="off">${PARTS.map(p=>`<use href="#house-${p}"/>`).join('')}</g>
+  ${PARTS.map((p,i)=>`<g class="switch s${i+1}"><use class="halo-a" href="#house-${p}"/><use class="halo-b" href="#house-${p}"/><use class="lit" href="#house-${p}"/>${p==='thatch'?'':`<use class="core" href="#house-${p}"/>`}</g>`).join('')}
+  <g fill="#0a1226" stroke="none"><circle cx="40" cy="150" r="6"/><circle cx="190" cy="60" r="6"/><circle cx="810" cy="60" r="6"/><circle cx="960" cy="150" r="6"/><circle cx="400" cy="222" r="5"/><circle cx="600" cy="222" r="5"/></g>
+</svg>`;
+const blocksSVG=`<svg class="blocks" viewBox="0 0 1400 190" aria-hidden="true"><path fill="#0a1226" d="M0 190V92h86V66h70v44h64V80h98v110zM1400 190V84h-70V58h-92v50h-58V88H1066v102z"/><path fill="#8a6a45" d="M24 110h10v14H24zM52 110h10v14H52zM108 86h10v14h-10zM240 98h10v14h-10zM288 126h10v14h-10zM1092 106h10v14h-10zM1150 106h10v14h-10zM1262 78h10v14h-10zM1290 78h10v14h-10zM1356 104h10v14h-10z"/></svg>`;
+document.querySelectorAll('[data-house]').forEach(el=>{
+  el.innerHTML=blocksSVG+houseSVG()+`<div class="wet"><svg viewBox="0 0 1000 452" class="draw" aria-hidden="true"><g class="lit"><use href="#house-roof"/><use href="#house-body"/></g></svg></div>`;
+});
+const figSVG=k=>`<svg class="figure draw" viewBox="0 -12 200 424" aria-hidden="true"><g class="off"><use href="#${k}"/></g><g class="switch"><use class="halo-b" href="#${k}"/><g class="lit"><use href="#${k}"/></g></g></svg>`;
+document.querySelectorAll('[data-char]').forEach(el=>{el.innerHTML=figSVG(el.dataset.char)});
+
+/* ================= signs switch on once, when first seen ================= */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.2});
+document.querySelectorAll('.sign,.sign-fig,.scene').forEach(el=>io.observe(el));
+
+/* ================= story: driven only by the guest's own scroll ================= */
+const story=$('story'),chap=$('chap'),[g,b]=document.querySelectorAll('#pair .figure');
+const glow=[g,b].map(f=>f.querySelector('.switch')),heart=$('heart').querySelector('.switch');
+const ease=t=>t*t*(3-2*t);
+let chaps=[],bars=[],ticking=false,last=-1,width=0;
+function frame(){
+  ticking=false;
+  if(!root.classList.contains('scrolly')) return;
+  const r=story.getBoundingClientRect(),vh=innerHeight;
+  if(r.top>vh||r.bottom<0) return;
+  const p=clamp(-r.top/(story.offsetHeight-vh)),e=ease(clamp(p/.8));
+  width=g.clientWidth||width;
+  const near=width*.45,far=Math.max(near,Math.min(innerWidth*.36,innerWidth/2-width*.5));
+  const off=near+(far-near)*(1-e);
+  g.style.transform=`translateX(calc(-50% - ${off.toFixed(1)}px))`;
+  b.style.transform=`translateX(calc(-50% + ${off.toFixed(1)}px))`;
+  glow.forEach(s=>{s.style.opacity=(.25+.75*e).toFixed(3)});
+  heart.style.opacity=clamp((p-.7)/.1).toFixed(3);
+  const idx=Math.min(chaps.length-1,Math.floor(p*chaps.length*.999));
+  if(idx!==last){last=idx;chaps.forEach((c,i)=>c.classList.toggle('on',i===idx));bars.forEach((c,i)=>c.classList.toggle('on',i<=idx))}
+}
+/* The stage has one screen of room. Without motion, or when a chapter is too long for it, the story is a plain list. */
+function stage(){
+  root.style.setProperty('--n',chaps.length);
+  root.classList.toggle('scrolly',chaps.length>0&&!calm.matches);
+  if(root.classList.contains('scrolly')){
+    const room=$('heart').getBoundingClientRect().top-chap.getBoundingClientRect().top;
+    if(chaps.some(c=>c.offsetHeight>room)) root.classList.remove('scrolly');
+  }
+  last=-1;
+  if(root.classList.contains('scrolly')){frame();return}
+  [g,b].forEach(f=>f.style.removeProperty('transform'));
+  [...glow,heart].forEach(s=>s.style.removeProperty('opacity'));
+  bars.forEach(i=>i.classList.add('on'));
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}},{passive:true});
+addEventListener('resize',()=>{stage();frame()});
+calm.addEventListener('change',stage);
+document.fonts.ready.then(stage);
+
+start(()=>{
+  chaps=[...chap.querySelectorAll('li')];bars=[...document.querySelectorAll('.prog i')];
+  stage();frame();
+});
+</script>
+</body>
+</html>
