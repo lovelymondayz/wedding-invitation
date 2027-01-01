@@ -19,14 +19,6 @@ const STEPS = [
   { title: 'Read the replies', desc: 'RSVPs and wishes from the page arrive in your dashboard.' },
 ];
 
-/** The backend passes database errors through; these two are the ones a couple can act on. */
-function createError(message: string): string {
-  if (!message.includes('duplicate key')) return message;
-  return message.includes('username')
-    ? 'That username is taken. Choose another one.'
-    : 'An invitation with these two names was already created today. Add a last name and try again.';
-}
-
 export const HomePage: FC = () => {
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -67,7 +59,7 @@ export const HomePage: FC = () => {
       setShowForm(false);
       setShowSuccess(true);
     } catch (err: any) {
-      setFormError(createError(apiErrorMessage(err, 'Failed to create invitation')));
+      setFormError(apiErrorMessage(err, 'Failed to create invitation'));
       toast.error('Failed to create invitation');
       requestAnimationFrame(() => errorRef.current?.scrollIntoView({ block: 'nearest' }));
     }

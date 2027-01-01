@@ -1,6 +1,7 @@
 import { FC, useEffect } from 'react';
 import type { MusicTrack } from '../../api/types';
 import { useMusic } from '../../hooks/useMusic';
+import { safeLink } from '../../utils/links';
 import { MusicEmbed } from './MusicEmbed';
 import { MusicPlayer } from './MusicPlayer';
 
@@ -8,11 +9,13 @@ import { MusicPlayer } from './MusicPlayer';
 export const InvitationMusic: FC<{ track: MusicTrack | null }> = ({ track }) => {
   const { isPlaying, volume, toggle, changeVolume, setMusicUrl, source } = useMusic();
 
+  const url = safeLink(track?.url);
+
   useEffect(() => {
-    if (track?.url) setMusicUrl(track.url, track.source);
+    if (track && url) setMusicUrl(url, track.source);
   }, [track]);
 
-  if (!track?.url || !source) return null;
+  if (!track || !url || !source) return null;
   if (source === 'direct') return <MusicPlayer isPlaying={isPlaying} volume={volume} onToggle={toggle} onVolumeChange={changeVolume} />;
-  return <MusicEmbed url={track.url} source={source} title={track.title} />;
+  return <MusicEmbed url={url} source={source} title={track.title} />;
 };

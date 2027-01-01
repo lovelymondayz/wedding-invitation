@@ -5,6 +5,7 @@ import type { Couple, CountdownInfo } from '../../api/types';
 import { useCountdown } from '../../hooks/useCountdown';
 import { copyText } from '../../utils/clipboard';
 import { formatDate, LONG_DATE, today } from '../../utils/date';
+import { mapEmbedUrl, safeLink } from '../../utils/links';
 import { PageSection, SectionCopy, useLook } from '../ui/PageSection';
 
 export { GallerySection } from './Gallery';
@@ -137,21 +138,16 @@ export const ScheduleSection: FC<{ events?: Array<{ event_time: string; title: s
 };
 
 // ── Map ──
-function isValidEmbedUrl(url: string): boolean {
-  return url.includes('/embed') || url.includes('maps.google.com/maps') || url.includes('google.com/maps/embed');
-}
-
 export const MapSection: FC<{ couple?: Couple }> = ({ couple }) => {
   const address = couple?.venue_address || '';
-  const mapsUrl = couple?.maps_url || (address ? `https://maps.google.com/?q=${encodeURIComponent(address)}` : '');
-  // Only use an iframe for actual embed URLs, not goo.gl short links
-  const hasEmbed = couple?.maps_embed_url && isValidEmbedUrl(couple.maps_embed_url);
-  if (!hasEmbed && !mapsUrl) return null;
+  const mapsUrl = safeLink(couple?.maps_url) || (address ? `https://maps.google.com/?q=${encodeURIComponent(address)}` : '');
+  const embedUrl = mapEmbedUrl(couple?.maps_embed_url);
+  if (!embedUrl && !mapsUrl) return null;
 
   return (
     <PageSection id="map" title="Location" subtitle="Find your way to our celebration" alternate>
-      {hasEmbed ? (
-        <iframe src={couple.maps_embed_url} height="400" className="w-full rounded-sm border border-border" allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="Wedding Venue Map" />
+      {embedUrl ? (
+        <iframe src={embedUrl} sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" height="400" className="w-full rounded-sm border border-border" allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="Wedding Venue Map" />
       ) : (
         address && (
           <address className="press-card px-8 py-12 text-center not-italic">
@@ -183,7 +179,8 @@ export const MapSection: FC<{ couple?: Couple }> = ({ couple }) => {
 };
 
 // ── Video ──
-export const VideoSection: FC<{ videoUrl?: string; videoType?: string }> = ({ videoUrl, videoType }) => {
+export const VideoSection: FC<{ videoUrl?: string; videoType?: string }> = ({ videoUrl: storedUrl, videoType }) => {
+  const videoUrl = safeLink(storedUrl);
   if (!videoUrl) return null;
   const getEmbedUrl = () => {
     if (videoType === 'youtube') {

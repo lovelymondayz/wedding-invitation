@@ -45,10 +45,10 @@ Authenticated endpoints require `Authorization: Bearer <token>`.
 | PUT | `/api/v1/admin/couples/:coupleSlug/wishes/:id` | yes | limited (see middleware) | `handlers.AdminUpdateWishHandler` |
 | DELETE | `/api/v1/admin/couples/:coupleSlug/wishes/:id` | yes | limited (see middleware) | `handlers.AdminDeleteWishHandler` |
 | GET | `/api/v1/auth/csrf-token` | no | limited (see middleware) | `handlers.CSRFTokenHandler` |
-| POST | `/api/v1/auth/login` | no | limited (see middleware) | `handlers.LoginHandler` |
+| POST | `/api/v1/auth/login` | no | 5 per 5 min per address | `handlers.LoginHandler` |
 | POST | `/api/v1/auth/logout` | no | limited (see middleware) | `handlers.LogoutHandler` |
 | POST | `/api/v1/auth/refresh` | no | limited (see middleware) | `handlers.RefreshHandler` |
-| POST | `/api/v1/couples` | no | limited (see middleware) | `handlers.CreateCoupleHandler` |
+| POST | `/api/v1/couples` | no | 10/hour per address | `handlers.CreateCoupleHandler` |
 | GET | `/api/v1/couples/:coupleSlug` | no | limited (see middleware) | `handlers.GetCoupleHandler` |
 | GET | `/api/v1/couples/:coupleSlug/countdown` | no | limited (see middleware) | `handlers.GetCountdownHandler` |
 | GET | `/api/v1/couples/:coupleSlug/gallery` | no | limited (see middleware) | `handlers.ListGalleryHandler` |
@@ -62,6 +62,17 @@ Authenticated endpoints require `Authorization: Bearer <token>`.
 | GET | `/api/v1/couples/:coupleSlug/wishes` | no | limited (see middleware) | `handlers.ListWishesHandler` |
 | POST | `/api/v1/couples/:coupleSlug/wishes` | no | limited (see middleware) | `handlers.SubmitWishHandler` |
 | GET | `/api/v1/health` | no | limited (see middleware) | `func` |
+
+## Checks
+- `PUT /api/v1/admin/couples/:coupleSlug`: `maps_url` and `video_url` must start with `https://`, `maps_embed_url` must be
+  a Google Maps address (`www.google.com/maps/...` or `maps.google.com/maps...`), `music_url` is `https://` or a path on
+  this site. Empty is allowed. Anything else answers 400 `VALIDATION_ERROR`.
+- `POST /api/v1/admin/couples/:coupleSlug/music`: `url` like `music_url`; `source` `spotify`, `youtube`, `soundcloud` or
+  `vimeo` needs a link of that site, and is detected from the link when left out.
+- `POST /api/v1/couples`: creates the couple and its login together or not at all. 409 `USERNAME_TAKEN` or
+  `COUPLE_EXISTS` (same two names on the same day).
+- `GET /api/v1/couples/:coupleSlug/guest/:guestSlug`: no `phone` and no `notes`.
+- The invitation page checks links again and ignores stored ones that are not safe.
 
 ## Errors
 Errors are JSON. The target shape (constitution 2.2) is:

@@ -51,6 +51,9 @@ export interface Guest {
   updated_at: string;
 }
 
+/** What a visitor of a personal link gets: no phone number and no notes. */
+export type PublicGuest = Omit<Guest, 'phone' | 'notes'>;
+
 export interface RSVP {
   id: number;
   couple_id: string;

@@ -1,6 +1,6 @@
 import apiClient from './client';
 import type {
-  Couple, CountdownInfo, Guest, RSVP, Wish,
+  Couple, CountdownInfo, Guest, PublicGuest, RSVP, Wish,
   GalleryPhoto, MusicTrack, ScheduleEvent, LoveStoryEvent,
   GiftInfo, LoginResponse, CreateCoupleResponse, AnalyticsStats, PaginatedResponse, RSVPStats,
 } from './types';
@@ -21,7 +21,7 @@ export const createCouple = (data: {
 // Couple-scoped public endpoints
 export const getCouple = (coupleSlug: string) => apiClient.get<Couple>(`/couples/${coupleSlug}`).then(r => r.data);
 export const getCountdown = (coupleSlug: string) => apiClient.get<CountdownInfo>(`/couples/${coupleSlug}/countdown`).then(r => r.data);
-export const getGuest = (coupleSlug: string, guestSlug: string) => apiClient.get<Guest>(`/couples/${coupleSlug}/guest/${guestSlug}`).then(r => r.data);
+export const getGuest = (coupleSlug: string, guestSlug: string) => apiClient.get<PublicGuest>(`/couples/${coupleSlug}/guest/${guestSlug}`).then(r => r.data);
 export const markOpened = (coupleSlug: string, guestSlug: string) => apiClient.post(`/couples/${coupleSlug}/guest/${guestSlug}/open`).then(r => r.data);
 export const submitRSVP = (coupleSlug: string, data: Partial<RSVP>) => apiClient.post(`/couples/${coupleSlug}/rsvp`, data).then(r => r.data);
 export const getWishes = (coupleSlug: string) => apiClient.get<Wish[]>(`/couples/${coupleSlug}/wishes`).then(r => r.data);

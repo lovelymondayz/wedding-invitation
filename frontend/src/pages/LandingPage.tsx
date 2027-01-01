@@ -2,7 +2,7 @@ import { FC, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { InvitePopup } from '../components/ui/InvitePopup';
 import * as api from '../api/services';
-import type { Couple, CountdownInfo, LoveStoryEvent, ScheduleEvent, GalleryPhoto, Wish, GiftInfo, MusicTrack, Guest } from '../api/types';
+import type { Couple, CountdownInfo, LoveStoryEvent, ScheduleEvent, GalleryPhoto, Wish, GiftInfo, MusicTrack, PublicGuest } from '../api/types';
 import { getTemplate } from '../templates/registry';
 import type { TemplateProps } from '../templates/types';
 import { Loading } from '../components/ui/Loading';
@@ -90,7 +90,7 @@ export const InvitePage: FC = () => {
   const { coupleSlug, guestSlug } = useParams<{ coupleSlug: string; guestSlug: string }>();
   const [searchParams] = useSearchParams();
   const queryName = searchParams.get('to');
-  const [guest, setGuest] = useState<Guest | null>(null);
+  const [guest, setGuest] = useState<PublicGuest | null>(null);
   const [showPopup, setShowPopup] = useState(true);
 
   useEffect(() => {

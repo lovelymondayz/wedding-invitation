@@ -1,5 +1,6 @@
 import { FC, useState } from 'react';
 import { ChevronUp, Music } from 'lucide-react';
+import { isSpotifyEmbed } from '../../utils/links';
 
 interface MusicEmbedProps {
   url: string;
@@ -16,7 +17,7 @@ function getEmbedUrl(url: string, source: string): string | null {
     const match = url.match(/track\/([a-zA-Z0-9]+)/);
     if (match) return `https://open.spotify.com/embed/track/${match[1]}`;
     // Already an embed URL
-    if (url.includes('/embed/')) return url;
+    if (isSpotifyEmbed(url)) return url;
     return null;
   }
 

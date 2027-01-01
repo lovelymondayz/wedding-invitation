@@ -115,6 +115,19 @@ npm run dev
 1. Push to `main` → GitHub Action auto-deploys
 2. Or manually: `ssh vps && cd /root/wedding-invitation && ./update.sh`
 
+## Tests
+
+```bash
+# Backend, against a throwaway PostgreSQL (without TEST_DATABASE_URL they are skipped)
+docker run -d --name wedding-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=wedding -p 127.0.0.1:5499:5432 \
+  -v "$PWD/backend/migrations:/docker-entrypoint-initdb.d:ro" postgres:16-alpine
+cd backend && TEST_DATABASE_URL="postgres://postgres:test@127.0.0.1:5499/wedding?sslmode=disable" go test ./...
+docker rm -f wedding-test
+
+# Frontend (Node 22.18 or newer)
+cd frontend && npm test
+```
+
 ## License
 
 MIT

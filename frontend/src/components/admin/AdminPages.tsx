@@ -2,6 +2,7 @@ import { FC, FormEvent, useEffect, useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Camera, Plus, Trash2 } from 'lucide-react';
+import { apiErrorMessage } from '../../api/errors';
 import * as api from '../../api/services';
 import type { Guest, Wish, GalleryPhoto, MusicTrack, Couple, AnalyticsStats, RSVPStats } from '../../api/types';
 import { copyText } from '../../utils/clipboard';
@@ -338,7 +339,7 @@ export const MusicManagement: FC = () => {
       setTracks([...tracks, newTrack]);
       setTitle(''); setUrl(''); setSource('');
       toast.success('Song added. Set it active to play it on your page.');
-    } catch { toast.error('Failed to add song'); }
+    } catch (err) { toast.error(apiErrorMessage(err, 'Failed to add song')); }
   };
 
   const handleActivate = async (trackId: number) => {
@@ -622,8 +623,8 @@ export const SettingsPage: FC = () => {
       const cleared = Object.fromEntries((['wedding_date', 'wedding_time'] as const).filter((k) => settings[k] === '').map((k) => [k, null]));
       await api.adminUpdateCouple(coupleSlug, { ...settings, ...cleared, template_id: currentTemplate });
       toast.success('Settings saved');
-    } catch {
-      toast.error('Failed to save');
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Failed to save'));
     }
     setSaving(false);
   };
