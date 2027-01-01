@@ -25,7 +25,7 @@
   --f-bg:#fff; --f-ink:var(--ink); --f-line:#8a7f9a; --f-accent:var(--rose); --f-error:#a3241c; --f-done:#1f5f3c; --f-radius:.75rem;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:var(--stage-h)} /* keeps focused links clear of the sticky book */
 body{background:var(--sheet);color:var(--ink);font:400 1rem/1.6 var(--body);-webkit-font-smoothing:antialiased}
 
 /* The table. Daylight falls through a window as two flat panes. */
@@ -130,6 +130,7 @@ h2{font-size:clamp(2rem,8.5vw,2.75rem);line-height:1.12;margin:var(--s4) 0 var(-
 /* wide screens and phones on their side: sheet on the left, book on the right */
 @media (min-width:600px) and (min-aspect-ratio:1/1){
   :root{--page-h:100vh;--page-h:100svh}
+  html{scroll-padding-top:0}
   .book{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
   #stage{grid-column:2;grid-row:1;height:100vh;height:100svh;box-shadow:-1px 0 0 #fff,-6px 0 14px rgba(43,54,97,.16)}
   .sheet{grid-column:1;grid-row:1}
