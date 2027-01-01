@@ -207,9 +207,7 @@ func cleanupExpiredCouples() error {
 			continue
 		}
 
-		// Delete cascades to all child tables (guests, rsvps, wishes, gallery, etc.)
-		_, err := db.Exec(ctx, "DELETE FROM couples WHERE id = $1", id)
-		if err != nil {
+		if err := handlers.DeleteCouple(ctx, id); err != nil {
 			log.Printf("Failed to delete couple %s (%s): %v", slug, id, err)
 			continue
 		}

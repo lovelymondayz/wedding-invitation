@@ -88,13 +88,29 @@ func AdminDeleteCoupleHandler(c *gin.Context) {
 		return
 	}
 
-	// Delete couple — CASCADE removes guests, rsvps, wishes, gallery, music, gifts, schedule, love story
-	_, err = db.Exec(ctx, "DELETE FROM couples WHERE id = $1", coupleID)
-	if err != nil {
+	if err := DeleteCouple(ctx, coupleID); err != nil {
 		utils.Error(c, 500, "Failed to delete couple: "+err.Error())
 		return
 	}
 
 	fmt.Printf("Super admin deleted couple: %s & %s (slug: %s)\n", groomName, brideName, coupleSlug)
 	utils.JSON(c, 200, gin.H{"message": "Couple deleted successfully"})
+}
+
+// DeleteCouple removes a couple, its logins and, by cascade, all its data.
+// The logins must go too: admins.couple_id is ON DELETE SET NULL, and an admin without a couple is a super admin.
+func DeleteCouple(ctx context.Context, coupleID string) error {
+	tx, err := database.GetDB().Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	if _, err := tx.Exec(ctx, "DELETE FROM admins WHERE couple_id = $1", coupleID); err != nil {
+		return fmt.Errorf("delete logins: %w", err)
+	}
+	if _, err := tx.Exec(ctx, "DELETE FROM couples WHERE id = $1", coupleID); err != nil {
+		return fmt.Errorf("delete couple: %w", err)
+	}
+	return tx.Commit(ctx)
 }

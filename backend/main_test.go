@@ -102,3 +102,35 @@ func TestResetPasswordIsSuperAdminOnly(t *testing.T) {
 		t.Errorf("login with the new password: got %d, want 200", code)
 	}
 }
+
+// An admin without a couple counts as super admin, so a login must not outlive its couple.
+func TestDeletedCoupleLosesItsLogin(t *testing.T) {
+	r := testRouter(t)
+	deletions := map[string]func(slug string){
+		"by super admin": func(slug string) {
+			if code, _ := call(t, r, "DELETE", "/api/v1/admin/couples/"+slug, superToken(t), nil); code != 200 {
+				t.Fatalf("delete couple: got %d, want 200", code)
+			}
+		},
+		"by cleanup job": func(string) {
+			if err := cleanupExpiredCouples(); err != nil {
+				t.Fatal(err)
+			}
+		},
+	}
+	for name, remove := range deletions {
+		t.Run(name, func(t *testing.T) {
+			couple := createCouple(t, r, "gone-couple", "2020-01-01")
+			remove(couple["slug"].(string))
+
+			login := map[string]any{"username": "gone-couple", "password": "couple-pass"}
+			if code, out := call(t, r, "POST", "/api/v1/auth/login", "", login); code != 401 {
+				t.Errorf("login after deletion: got %d role=%v, want 401", code, out["role"])
+			}
+			refresh := map[string]any{"refresh_token": couple["refresh_token"]}
+			if code, _ := call(t, r, "POST", "/api/v1/auth/refresh", "", refresh); code != 401 {
+				t.Errorf("refresh after deletion: got %d, want 401", code)
+			}
+		})
+	}
+}
