@@ -17,6 +17,8 @@ export interface TemplateProps {
     music: MusicTrack | null;
     /** Set when the page was opened through a guest's personal link. */
     guestId?: number;
+    /** Set by the live preview: nothing may be sent, and the page fills its box instead of the screen. */
+    preview?: boolean;
   };
 }
 
