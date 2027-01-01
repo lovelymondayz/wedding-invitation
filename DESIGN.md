@@ -28,6 +28,8 @@ Added to the fleet set: `on-primary` (Dark Luxe needs dark text on gold) and thr
 
 ## The three templates
 
+Four more templates (Pop-Up Book, Window Box, Songket Weave, Neon House) are static pages with their own colours and type. See `frontend/src/templates/README.md`.
+
 A couple picked one, so they must stay three different choices.
 
 | | Classic Elegance | Gen-Z Minimal | Dark Luxe |
