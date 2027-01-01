@@ -11,8 +11,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-
-
 // resolveCoupleSlug looks up couple by slug and returns (id, ok)
 func resolveCoupleSlug(ctx context.Context, slug string) (string, bool) {
 	var id string
@@ -437,4 +435,3 @@ func ListGiftHandler(c *gin.Context) {
 
 	utils.JSON(c, 200, gifts)
 }
-
