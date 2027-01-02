@@ -50,7 +50,7 @@ services:
       PORT: 8080
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - uploads:/app/uploads
     depends_on:
@@ -72,6 +72,12 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: wedding-frontend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
     env_file:
       - .env
